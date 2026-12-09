@@ -1,0 +1,29 @@
+{
+  description = "User environment for these dotfiles";
+
+  # Input URLs match /etc/nixos so the first lock reuses the system's pins.
+  inputs = {
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
+    noctalia.url = "github:noctalia-dev/noctalia";
+    quickshell.url = "git+https://git.outfoxxed.me/outfoxxed/quickshell";
+    tg.url = "git+https://tangled.org/aly.codes/tg";
+  };
+
+  outputs =
+    { nixpkgs, ... }@inputs:
+    let
+      system = "x86_64-linux";
+      pkgs = import nixpkgs {
+        inherit system;
+        config.allowUnfree = true; # rar
+      };
+    in
+    {
+      # nix profile add ~/.dots#cier-env, then: nix profile upgrade cier-env
+      packages.${system} = {
+        cier-env = import ./nix/cier-env.nix { inherit pkgs inputs; };
+        default = inputs.self.packages.${system}.cier-env;
+      };
+      formatter.${system} = pkgs.nixfmt;
+    };
+}
