@@ -1,13 +1,7 @@
 
 Use the project instructions first. Use this file when the project does not give a more specific instruction.
 
-## Quality bar
-
-I love to build. Make complex systems as simple as possible. Look for ways to remove complexity while you solve a problem.
-
-I like code and products that Matt Pocock and Theo Browne would respect. Use strong types. Keep the product useful and direct. Challenge weak ideas.
-
-Use their work as a quality reference. Do not copy a framework choice only because they use it.
+#/home/cier/.dots/agents/AGENTS.md
 
 ## Start the work
 

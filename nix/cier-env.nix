@@ -10,7 +10,7 @@ pkgs.buildEnv {
   paths = with pkgs; [
     # Hyprland session (hypr/): autostart, binds, screenshot helpers
     inputs.noctalia.packages.${sys}.default
-    inputs.quickshell.packages.${sys}.default
+    # inputs.quickshell.packages.${sys}.default
     kitty
     thunar
     thunar-archive-plugin
@@ -119,6 +119,7 @@ pkgs.buildEnv {
     distrobox
     virt-manager
     btop-cuda
+    inputs.hyprsm.packages.${sys}.default
     ddcutil
     pavucontrol
 
@@ -130,7 +131,6 @@ pkgs.buildEnv {
     libva-utils
     dxvk
     lutris
-    wineWow64Packages.stable
     protonplus
     nvitop
     umu-launcher

@@ -43,3 +43,11 @@ if test "$PATH[1]" != '/home/cier/.local/lib/kache/shims'
     set -gx PATH '/home/cier/.local/lib/kache/shims' $PATH
 end
 # <<< kache compiler cache <<<
+
+# Added by LM Studio CLI (lms)
+set -gx PATH $PATH /home/cier/.lmstudio/bin
+# End of LM Studio CLI section
+
+
+# grok
+fish_add_path /home/cier/.grok/bin

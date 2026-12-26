@@ -5,8 +5,9 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     noctalia.url = "github:noctalia-dev/noctalia";
-    quickshell.url = "git+https://git.outfoxxed.me/outfoxxed/quickshell";
+    # quickshell.url = "git+https://git.outfoxxed.me/outfoxxed/quickshell";
     tg.url = "git+https://tangled.org/aly.codes/tg";
+    hyprsm.url = "github:hyprwm/hyprsm";
   };
 
   outputs =

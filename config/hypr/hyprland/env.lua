@@ -25,11 +25,11 @@ local function has_nvidia_gpu()
 end
 
 
-if has_nvidia_gpu() then
-	hl.env("__GL_THREADED_OPTIMIZATIONS", "1")
-	hl.env("GBM_BACKEND", "nvidia-drm")
-	hl.env("__GL_GSYNC_ALLOWED", "0")
-	hl.env("__GL_VRR_ALLOWED", "1")
-	hl.env("WLR_DRM_NO_MODIFIERS", "1")
-	hl.env("WLR_NO_HARDWARE_CURSORS", "1")
-end
+-- if has_nvidia_gpu() then
+-- 	hl.env("__GL_THREADED_OPTIMIZATIONS", "1")
+-- 	hl.env("GBM_BACKEND", "nvidia-drm")
+-- 	hl.env("__GL_GSYNC_ALLOWED", "0")
+-- 	hl.env("__GL_VRR_ALLOWED", "1")
+-- 	hl.env("WLR_DRM_NO_MODIFIERS", "1")
+-- 	hl.env("WLR_NO_HARDWARE_CURSORS", "1")
+-- end
