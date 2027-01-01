@@ -14,6 +14,7 @@ pkgs.buildEnv {
     kitty
     thunar
     thunar-archive-plugin
+    file-roller # backend for thunar-archive-plugin
     thunar-volman
     hyprlauncher
     hypridle
@@ -94,6 +95,9 @@ pkgs.buildEnv {
     git-xet
     gcc
     patchelf
+    ghc
+    cabal-install
+    haskell-language-server
     (python3.withPackages (
       ps: with ps; [
         python-ffmpeg
