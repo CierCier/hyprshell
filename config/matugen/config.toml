@@ -6,3 +6,6 @@ input_path = "/home/cier/.dots/config/hypr/colors.template"
 output_path = "/home/cier/.dots/config/hypr/colors.lua"
 
 
+[templates.niri]
+input_path = "/home/cier/.dots/config/niri/colors.template"
+output_path = "/home/cier/.dots/config/niri/colors.kdl"

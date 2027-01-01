@@ -1,0 +1,7 @@
+layout {
+    background-color "{{colors.on_background.default.hex}}"
+    border {
+        active-color "{{colors.primary_fixed.default.hex}}"
+        inactive-color "{{colors.outline.default.hex}}"
+    }
+}

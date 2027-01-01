@@ -1,0 +1,7 @@
+layout {
+    background-color "#e1e4da"
+    border {
+        active-color "#c4efac"
+        inactive-color "#8d9287"
+    }
+}
