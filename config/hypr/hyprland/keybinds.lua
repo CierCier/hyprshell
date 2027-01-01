@@ -9,13 +9,14 @@ local noctalia = "noctalia msg "
 local powermenu = noctalia .. "panel-toggle session"
 local launcher = noctalia .. "panel-toggle launcher"
 local settings = noctalia .. "panel-toggle control-center"
+local lockscreen = "hyprlock"
 local musicplayer = "kitty --class rmpc -e rmpc"
 local clipboard = "kitty --class clipse -e clipse"
 
 
 -- Basic binds
 bindm("Q", disp.window.close())
-bindm_run("L", "~/.config/quickshell/cli.sh lock") -- nonchalant lockscreen (testing; was hyprlock)
+bindm_run("L", lockscreen)
 bindm_run("Escape", powermenu) -- nonchalant power menu (testing; was noctalia session)
 bindm_run("SHIFT + R", "hyprctl reload")
 
