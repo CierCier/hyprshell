@@ -8,6 +8,17 @@
     # quickshell.url = "git+https://git.outfoxxed.me/outfoxxed/quickshell";
     tg.url = "git+https://tangled.org/aly.codes/tg";
     hyprsm.url = "github:hyprwm/hyprsm";
+    # Its own lock pins hyprtoolkit 0.8 but the code needs 0.9, so share hyprsm's
+    hyprscreenshot = {
+      url = "github:hyprwm/hyprscreenshot";
+      inputs = {
+        nixpkgs.follows = "hyprsm/nixpkgs";
+        aquamarine.follows = "hyprsm/aquamarine";
+        hyprgraphics.follows = "hyprsm/hyprgraphics";
+        hyprtoolkit.follows = "hyprsm/hyprtoolkit";
+        hyprutils.follows = "hyprsm/hyprutils";
+      };
+    };
   };
 
   outputs =

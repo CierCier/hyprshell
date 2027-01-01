@@ -1,36 +1,13 @@
-local M = {}
-
-local screenshot_dir = (os.getenv("XDG_PICTURES_DIR") or (os.getenv("HOME") .. "/Pictures")) .. "/Screenshots"
-
-local check_grim =
-    "if ! command -v grimblast >/dev/null 2>&1; then notify-send \"Error\" \"grimblast is required\"; exit 1; fi; "
-
-local function header()
-    local dir = screenshot_dir
-    return string.format(
-        "DIR=\"%s\"; mkdir -p \"$DIR\"; PICNAME=\"Screenshot $(date '+%%Y-%%m-%%d %%H%%M%%S').png\"; PICPATH=\"$DIR/$PICNAME\"; ",
-        dir)
+-- Saved screenshots go to ~/Pictures/Screenshots, hyprscreenshot's default.
+-- Keep in sync with the screenshot binds in ../../niri/config.kdl
+local function region(args)
+    return "region=$(slurp) && hyprscreenshot --notify --region \"$region\" " .. args
 end
 
-local function save_and_notify(grimblast_args)
-    return header() ..
-        string.format("grimblast copysave %s \"$PICPATH\" && notify-send \"Screenshot saved\" \"$PICPATH\" --icon=\"$PICPATH\" && (command -v wl-copy >/dev/null && wl-copy < \"$PICPATH\" || true)",
-            grimblast_args)
-end
-
-local function edit_cmd()
-    return "TMP=\"/tmp/$(whoami)-snip.png\"; grimblast save area \"$TMP\" && (command -v swappy >/dev/null && swappy -f \"$TMP\" || notify-send \"Error\" \"swappy is required for edit mode\"); rm \"$TMP\""
-end
-
-local modes = {
-    area   = check_grim .. save_and_notify("area"),
-    screen = check_grim .. save_and_notify("screen"),
-    edit   = check_grim .. edit_cmd(),
+return {
+    area   = region("--action copy,save"),
+    copy   = region("--action copy"),
+    screen = "hyprscreenshot --notify --all",
+    edit   = "hyprscreenshot --notify", -- interactive: select, annotate, then copy or save
     ocr    = "~/.config/hypr/scripts/ocr",
 }
-
-for name, cmd in pairs(modes) do
-    M[name] = cmd
-end
-
-return M

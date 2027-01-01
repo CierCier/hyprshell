@@ -26,6 +26,7 @@ pkgs.buildEnv {
     grim
     slurp
     grimblast
+    inputs.hyprscreenshot.packages.${sys}.default
     swappy
     wf-recorder
     playerctl
