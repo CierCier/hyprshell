@@ -36,7 +36,7 @@ V move, P pen, H highlight, A arrow, L line, R box, O ellipse, T text, N numbers
 
 ### Lock screen, `Super+L`
 
-Just type; each key adds a moon. Enter checks the password, Esc clears it. Suspend from the power screen locks first. Notifications are counted, not shown.
+Just type; each key adds a dot. Enter checks the password, Esc clears it. Suspend from the power screen locks first. Notifications are counted, not shown.
 
 If the shell crashes behind it, the screen stays locked: Quickshell comes back to the same lock screen, and if it cannot, hyprlock takes over. If a right password is ever refused, switch to a text console with `Ctrl+Alt+F3`, log in and run `quickshell kill -p ~/.config/quickshell`. That hands the lock to hyprlock.
 

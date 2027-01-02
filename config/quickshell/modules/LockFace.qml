@@ -4,7 +4,7 @@ import qs.theme
 import qs.services
 import qs.components
 
-// The locked screen: the login sky, the moon clock, and a small moon for every key of the password.
+// The locked screen: the login sky, the moon clock, and a dot for every key of the password.
 Item {
     id: root
     required property string name
@@ -87,11 +87,11 @@ Item {
         Repeater {
             model: 40
             Item {
-                id: moon
+                id: dot
                 required property int index
                 readonly property int count: Math.min(40, Lock.typed.length)
                 readonly property bool here: index < count
-                readonly property real gap: Math.min(6, 130 / count)
+                readonly property real gap: Math.min(4.5, 130 / count)
                 // Counted from the bottom of the clock. One that is leaving stays where it was.
                 property real turn: 0
                 readonly property real want: (index - (count - 1) / 2) * gap
@@ -105,19 +105,18 @@ Item {
                 }
                 Behavior on turn { id: slide; Glide { duration: 260 } }
                 readonly property real a: turn * Math.PI / 180
-                x: 192 + Math.sin(a) * 226
-                y: 192 + Math.cos(a) * 226 + (here ? 0 : 5)
-                width: 16
-                height: 16
+                x: 196 + Math.sin(a) * 226
+                y: 196 + Math.cos(a) * 226 + (here ? 0 : 5)
+                width: 8
+                height: 8
                 opacity: here ? Lock.checking && !Lock.leaving ? 0.45 : 1 : 0
                 visible: opacity > 0
                 Behavior on opacity { NumberAnimation { duration: 220 } }
-                Behavior on y { enabled: !moon.here; NumberAnimation { duration: 220 } }
-                Moon {
+                Behavior on y { enabled: !dot.here; NumberAnimation { duration: 220 } }
+                Rectangle {
                     anchors.fill: parent
-                    phase: (moon.index % 8 + 0.5) / 8
-                    rim: root.pal.blue
-                    dark: root.pal.blue
+                    radius: 4
+                    color: root.pal.ink
                 }
             }
         }
