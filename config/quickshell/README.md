@@ -92,4 +92,4 @@ LRCLIB and NetEase are sent the title, artist, album and length for search resul
 
 The sky is from *Lone Trail*, and the Rhine Lab mark is from Arknights; both belong to Hypergryph. Bodoni Moda is under the SIL Open Font License. Icons are from Lucide (ISC).
 
-You might notice some resembelence to works of [Lens](https://x.com/lens_the_martyr). all rights belong to them for their designs
+You might notice some resemblance to works of [Lens](https://x.com/lens_the_martyr). all rights belong to them for their designs
