@@ -32,9 +32,8 @@ Item {
         burn.restart();
     }
     function finish(i: int) {
-        const run = ways[i].run;
+        ways[i].run();      // first, so the lock sees this screen and waits for it to go before it takes its picture
         Ui.close();
-        run();
     }
     function spare() {
         if (armed < 0)
