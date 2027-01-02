@@ -1,17 +1,18 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Shapes
 import qs.theme
 import qs.services
+import "hands.js" as Hands
 
-// A clock with two moons for hands.
+// A clock: Mostima's Lock and Key for hands, and the time over them in figures.
 Item {
     id: dial
     property Tone pal: Theme.main
     width: 400
     height: 400
     readonly property real c: width / 2
-    readonly property real ring: 184      // the minute moon
-    readonly property real orbit: 147     // the hour moon
+    readonly property real ring: 184
     // The hands stand where the time is, to the second, and creep round with it. No easing: a step is less
     // than a tenth of a pixel.
     property real hours: Clock.hours()
@@ -24,14 +25,6 @@ Item {
     }
     readonly property real minuteTurn: hours % 1
     readonly property real hourTurn: hours / 12 % 1
-    function phase(turn: real): real {      // in steps, as each one paints the moon again
-        return Math.round(turn * 360) / 360;
-    }
-
-    function on(r: real, turn: real): point {
-        const a = turn * 2 * Math.PI;
-        return Qt.point(c + Math.sin(a) * r, c - Math.cos(a) * r);
-    }
 
     Canvas {
         id: chart
@@ -46,21 +39,13 @@ Item {
             g.lineWidth = 1.5;      // any finer and the slanted ticks look lighter than the upright ones
             g.lineCap = "round";
             g.globalAlpha = 0.5;
-            // Both rings have twelve marks alike for the hours, and small ones alike between.
-            // Outside, a tick for each minute, clear of the line that fills.
+            // A tick for each minute, clear of the line that fills. Twelve alike for the hours, the rest alike between.
             for (let i = 0; i < 60; i++) {
                 const a = i / 60 * Math.PI * 2, from = dial.ring - 6, to = from - (i % 5 === 0 ? 10 : 3);
                 g.beginPath();
                 g.moveTo(c + Math.sin(a) * from, c - Math.cos(a) * from);
                 g.lineTo(c + Math.sin(a) * to, c - Math.cos(a) * to);
                 g.stroke();
-            }
-            // Inside, the orbit of the hour moon: a dot for every five minutes.
-            for (let i = 0; i < 144; i++) {
-                const a = i / 144 * Math.PI * 2;
-                g.beginPath();
-                g.arc(c + Math.sin(a) * dial.orbit, c - Math.cos(a) * dial.orbit, i % 12 === 0 ? 2 : 0.8, 0, Math.PI * 2);
-                g.fill();
             }
         }
     }
@@ -83,24 +68,57 @@ Item {
             }
         }
     }
-    // Each goes through its phases on the way round: new at twelve, full at six.
-    Moon {
-        readonly property point at: dial.on(dial.ring, dial.minuteTurn)
-        x: at.x - width / 2
-        y: at.y - height / 2
-        width: 26
-        height: 26
-        phase: dial.phase(dial.minuteTurn)
-        rim: dial.pal.blue
+    // The hands, thinned where the time and the date lie over them.
+    Item {
+        id: hands
+        anchors.fill: parent
+        visible: false
+        layer.enabled: true
+        Hand {
+            ink: dial.pal.ink
+            rotation: 360 * dial.hourTurn
+            outline: Hands.key
+        }
+        Hand {
+            ink: dial.pal.ink
+            rotation: 360 * dial.minuteTurn
+            outline: Hands.lock
+        }
     }
-    Moon {
-        readonly property point at: dial.on(dial.orbit, dial.hourTurn)
-        x: at.x - width / 2
-        y: at.y - height / 2
-        width: 42
-        height: 42
-        phase: dial.phase(dial.hourTurn)
-        rim: dial.pal.night ? dial.pal.faint : Theme.sky.moonDark
+    Item {
+        id: veil
+        anchors.fill: parent
+        visible: false
+        layer.enabled: true
+        RectangularShadow {
+            id: overTime
+            x: digits.x
+            y: digits.y + digits.height * 0.2
+            width: digits.width
+            height: digits.height * 0.6
+            radius: Theme.control
+            blur: 24
+            color: Qt.rgba(1, 1, 1, 0.8)
+        }
+        RectangularShadow {
+            x: words.x
+            y: overTime.y + overTime.height
+            width: words.width
+            height: words.y + words.height + 6 - y
+            radius: Theme.control
+            blur: 24
+            color: overTime.color
+        }
+    }
+    MultiEffect {
+        anchors.fill: parent
+        source: hands
+        opacity: 0.75
+        maskEnabled: true
+        maskInverted: true
+        maskSource: veil
+        maskThresholdMin: 0.5
+        maskSpreadAtMin: 1
     }
     Num {
         id: digits
@@ -111,6 +129,7 @@ Item {
         text: Clock.time
     }
     Column {
+        id: words
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: digits.bottom
         anchors.topMargin: -6
@@ -127,7 +146,7 @@ Item {
             spacing: 6
             Txt {
                 font.pixelSize: Theme.small
-                color: dial.pal.faint
+                color: dial.pal.sub
                 text: Clock.moonName
             }
             Icon {
@@ -135,12 +154,12 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 name: Weather.icon
                 size: 14
-                color: dial.pal.faint
+                color: dial.pal.sub
             }
             Txt {
                 visible: text !== ""
                 font.pixelSize: Theme.small
-                color: dial.pal.faint
+                color: dial.pal.sub
                 text: Weather.temperature
             }
         }

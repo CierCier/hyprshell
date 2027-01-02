@@ -4,7 +4,7 @@ A desktop shell for Hyprland, made with Quickshell.
 
 Inspired from -> the art of Arknights and some graphic work from [Lens](https://x.com/lens_the_martyr).
 
-![The observatory: a clock with moons for hands, the calendar, the song and the notifications](../../assets/rhine/clock.jpg)
+![The observatory: the clock, the calendar, the song and the notifications](../../assets/rhine/clock.jpg)
 
 ## Use it
 
@@ -81,7 +81,7 @@ LRCLIB and NetEase are sent the title, artist, album and length for search resul
 - No hard colours. Nothing is pure black, pure white or full-strength blue; take colours from `theme/Tone.qml`.
 - Times, corners, text sizes and colours have names in `theme/Theme.qml`. Use those, not numbers. A new choice goes in `services/Prefs.qml` and gets a row in `modules/Settings.qml`.
 - Make a new `IdleMonitor` for a new timeout, as `services/Idle.qml` does. Quickshell 0.3.2 goes deaf if one changes while it is on. They must also be gone before it quits, or it crashes.
-- A list that scrolls goes in a `Porthole`, not `clip: true`, or the shadows of its rows are cut at the sides.
+- Glass draws nothing past its edge. No shadow, no glow.
 - Motion runs once, to lead the eye, then stops. Nothing animates while idle, but for the hands of the clock.
 - Do not import `QtQuick.Layouts`. It was seen to crash Quickshell 0.3.2 on Qt 6.12.
 - Only the password unlocks (`services/Lock.qml`). Never add an unlock to the IPC. Config changes are not picked up while locked, because a reload would forget the lock.
@@ -90,6 +90,6 @@ LRCLIB and NetEase are sent the title, artist, album and length for search resul
 
 ## Credits
 
-The sky is from *Lone Trail*, and the Rhine Lab mark is from Arknights; both belong to Hypergryph. Bodoni Moda is under the SIL Open Font License. Icons are from Lucide (ISC).
+The sky is from *Lone Trail*. The Rhine Lab mark and the clock hands, Mostima's Lock and Key, are from Arknights. All of it belongs to Hypergryph. Bodoni Moda is under the SIL Open Font License. Icons are from Lucide (ISC).
 
 You might notice some resemblance to works of [Lens](https://x.com/lens_the_martyr). all rights belong to them for their designs

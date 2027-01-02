@@ -60,8 +60,6 @@ Singleton {
         readonly property color chart: Qt.rgba(0.08, 0.12, 0.31, 0.4)
         readonly property color shade: Qt.rgba(0.02, 0.03, 0.08, 0.18)
         readonly property color moonLit: "#eef1f7"
-        readonly property color moonDark: "#4b5673"
-        readonly property color moonSea: "#b4c0da"
     }
     readonly property list<color> pens: ["#6f86d6", "#c4606f", "#d9a35e", "#5f9c86", "#2b3450", "#f2f4f9"]
     readonly property var scenes: ({

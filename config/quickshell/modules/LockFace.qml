@@ -4,7 +4,7 @@ import qs.theme
 import qs.services
 import qs.components
 
-// The locked screen: the login sky, the moon clock, and a dot for every key of the password.
+// The locked screen: the login sky, the clock, and a dot for every key of the password.
 Item {
     id: root
     required property string name

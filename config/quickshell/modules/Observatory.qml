@@ -5,7 +5,7 @@ import qs.theme
 import qs.services
 import qs.components
 
-// Opens from the clock. A clock with two moons for hands, the month, what is playing, what came in.
+// Opens from the clock. The clock, the month, what is playing, what came in.
 Item {
     id: root
     readonly property Tone pal: Theme.main
