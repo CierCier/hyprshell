@@ -62,7 +62,7 @@ Stored in `~/.local/state/quickshell/by-shell/rhine/prefs.json`. You can edit th
 
 If the player provides an `.lrc` file beside the song it should work.
 Also integrated with Cider(local) and LRCLIB, or NetEase, in that order.
-LRCLIB and NetEase are are sent the title, artist, album and length for search results.
+LRCLIB and NetEase are sent the title, artist, album and length for search results.
 
 ![The player, with the line being sung in blue](../../assets/rhine/music.jpg)
 
