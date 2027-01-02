@@ -1,0 +1,30 @@
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import qs.services
+
+Scope {
+    WlSessionLock {
+        id: session
+        locked: Lock.locked
+        // Something else, such as hyprlock, already holds the screen.
+        onLockedChanged: if (!locked && Lock.locked) Lock.end()
+        onSecureChanged: if (secure && Lock.sleepy) nap.restart()
+        WlSessionLockSurface {
+            id: surface
+            color: "#c9d0de"
+            LockFace {
+                anchors.fill: parent
+                name: surface.screen?.name ?? ""
+            }
+        }
+    }
+    Timer {
+        id: nap
+        interval: 800       // once the fade is over, so waking shows the lock screen
+        onTriggered: {
+            Lock.sleepy = false;
+            Ui.run(["systemctl", "suspend"]);
+        }
+    }
+}

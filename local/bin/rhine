@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# The desktop shell: Rhine (Quickshell, config/quickshell) or Noctalia, whichever was chosen last.
+#   rhine use            switch to Rhine now and at every login
+#   rhine back           switch to Noctalia now and at every login
+#   rhine start          start the chosen one (Hyprland runs this at login)
+#   rhine toggle PANEL   launcher | controls | session | observatory | walls, in whichever is running
+#                        clipboard | overview | music, in Rhine only
+#   rhine lock           lock the screen, with hyprlock if Rhine cannot
+#   rhine capture MODE   area | copy | text | screen, in Rhine only
+#   rhine edit FILE      mark up a picture
+#   rhine night | dnd | wallpaper FILE | log
+set -u
+conf="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell"
+choice="${XDG_STATE_HOME:-$HOME/.local/state}/desktop-shell"
+log="${XDG_RUNTIME_DIR:-/tmp}/rhine.log"
+
+ipc() { quickshell -p "$conf" ipc call shell "$@" >/dev/null 2>&1; }
+locked() { hyprctl -j locked 2>/dev/null | grep -q true; }
+chosen() { [ "$(cat "$choice" 2>/dev/null)" = rhine ]; }
+noctalia_on() { pgrep -u "$UID" -f '/bin/noctalia$' >/dev/null; }
+stop_noctalia() {
+    pkill -u "$UID" -f '/bin/noctalia$' || return 0
+    for _ in {1..30}; do noctalia_on || return 0; sleep 0.1; done
+}
+start_noctalia() { setsid -f noctalia >/dev/null 2>&1; }
+# CachyOS backs every allocation with 2 MB pages, which doubles the shell's memory for no speed.
+# Both settings are inherited, so Ui.launch has Hyprland start the apps.
+lean='import ctypes, os, sys; ctypes.CDLL(None).prctl(41, 1, 0, 0, 0); os.execvp(sys.argv[1], sys.argv[1:])'   # PR_SET_THP_DISABLE
+start_rhine() {
+    setsid -f "$0" keep >"$log" 2>&1
+    # Its IPC answers once the config has loaded. If that never happens, do not leave an empty desktop.
+    for _ in {1..50}; do ipc ping && return 0; sleep 0.1; done
+    quickshell kill -p "$conf" >/dev/null 2>&1
+    start_noctalia
+    echo "rhine: did not start, so Noctalia is running instead. See $log" >&2
+    return 1
+}
+
+case "${1:-}" in
+start)
+    if chosen; then start_rhine; else start_noctalia; fi ;;
+use)
+    stop_noctalia
+    start_rhine && echo rhine >"$choice" ;;
+back)
+    echo noctalia >"$choice"
+    quickshell kill -p "$conf" >/dev/null 2>&1
+    noctalia_on || start_noctalia ;;
+toggle)
+    chosen && ipc toggle "${2:?which panel?}" && exit
+    case "${2:?which panel?}" in
+        controls) noctalia msg panel-toggle control-center ;;
+        observatory) noctalia msg panel-toggle control-center calendar ;;
+        walls) noctalia msg panel-toggle wallpaper ;;
+        clipboard | overview | music) exit 1 ;;     # the shortcut has its own fallback
+        *) noctalia msg panel-toggle "$2" ;;
+    esac ;;
+keep)   # runs the shell. If it dies behind a locked screen, hyprlock takes over and the shell comes back after
+    MALLOC_CONF=narenas:2,background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:0 \
+        python3 -c "$lean" quickshell -p "$conf" --no-duplicate
+    locked && hyprlock && chosen && exec "$0" start ;;
+lock)
+    if chosen && timeout 1 quickshell -p "$conf" ipc call shell lock >/dev/null 2>&1; then
+        for _ in {1..20}; do locked && exit; sleep 0.1; done
+    fi
+    exec hyprlock ;;
+capture) chosen && ipc capture "${2:?which mode?}" ;;
+edit) ipc edit "$(realpath -- "${2:?which file?}")" ;;
+night | dnd) ipc "$1" ;;
+wallpaper) ipc wallpaper "$(realpath -- "${2:?which file?}")" ;;
+log) cat "$log" ;;
+*) sed -n '2,11s/^# \{0,1\}//p' "$0"; exit 1 ;;
+esac

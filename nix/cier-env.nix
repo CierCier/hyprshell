@@ -10,7 +10,7 @@ pkgs.buildEnv {
   paths = with pkgs; [
     # Hyprland session (hypr/): autostart, binds, screenshot helpers
     inputs.noctalia.packages.${sys}.default
-    # inputs.quickshell.packages.${sys}.default
+    quickshell # config/quickshell
     kitty
     thunar
     thunar-archive-plugin
