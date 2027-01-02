@@ -5,19 +5,20 @@ local terminal = "kitty"
 local browser = "app.zen_browser.zen"
 local screenshot = require("hyprland.screenshot")
 local filemanager = "thunar"
-local noctalia = "noctalia msg "
-local powermenu = noctalia .. "panel-toggle session"
-local launcher = noctalia .. "panel-toggle launcher"
-local settings = noctalia .. "panel-toggle control-center"
-local lockscreen = "hyprlock"
+local shell = os.getenv("HOME") .. "/.local/bin/rhine toggle " -- Rhine or Noctalia, whichever is in use
+local powermenu = shell .. "session"
+local launcher = shell .. "launcher"
+local settings = shell .. "controls"
+local lockscreen = os.getenv("HOME") .. "/.local/bin/rhine lock" -- hyprlock, if Rhine is not in use
 local musicplayer = "kitty --class rmpc -e rmpc"
-local clipboard = "kitty --class clipse -e clipse"
+local clipboard = shell .. "clipboard || kitty --class clipse -e clipse"
+local overview = shell .. "overview"
 
 
 -- Basic binds
 bindm("Q", disp.window.close())
 bindm_run("L", lockscreen)
-bindm_run("Escape", powermenu) -- nonchalant power menu (testing; was noctalia session)
+bindm_run("Escape", powermenu)
 bindm_run("SHIFT + R", "hyprctl reload")
 
 bindm_run("M", musicplayer)
@@ -59,19 +60,19 @@ bindm_run("W", browser)
 bindm_run("E", filemanager)
 
 -- Audio / Media
-bind("XF86AudioMute", exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
+bind("XF86AudioMute", exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true, submap_universal = true })
 bind("XF86AudioRaiseVolume", exec("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 2%+"),
-	{ locked = true, repeating = true })
+	{ locked = true, submap_universal = true, repeating = true })
 bind("XF86AudioLowerVolume", exec("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 2%-"),
-	{ locked = true, repeating = true })
+	{ locked = true, submap_universal = true, repeating = true })
 
-bind("XF86AudioNext", exec("playerctl next"), { locked = true })
-bind("XF86AudioPlay", exec("playerctl play-pause"), { locked = true })
-bind("XF86AudioPrev", exec("playerctl previous || playerctl position 0"), { locked = true })
+bind("XF86AudioNext", exec("playerctl next"), { locked = true, submap_universal = true })
+bind("XF86AudioPlay", exec("playerctl play-pause"), { locked = true, submap_universal = true })
+bind("XF86AudioPrev", exec("playerctl previous || playerctl position 0"), { locked = true, submap_universal = true })
 
 -- Brightness
-bind("XF86MonBrightnessUp", exec("brightnessctl set +2%"), { locked = true })
-bind("XF86MonBrightnessDown", exec("brightnessctl set 2%-"), { locked = true })
+bind("XF86MonBrightnessUp", exec("brightnessctl set +2%"), { locked = true, submap_universal = true })
+bind("XF86MonBrightnessDown", exec("brightnessctl set 2%-"), { locked = true, submap_universal = true })
 
 -- Screenshots
 bindm_run("SHIFT + S", screenshot.area)
@@ -81,7 +82,18 @@ bindm_run("SHIFT + E", screenshot.edit)
 bindm_run("T", screenshot.ocr)
 bindm_run("C", "hyprpicker -a")
 
+-- While Rhine's capture waits for you to pick, it leaves the keyboard with your window or panel and only
+-- borrows these. Escape always gets out, even if Rhine is gone.
+hl.define_submap("capture", function()
+	bind("Escape", disp.global("rhine:capture-leave"))
+	bind("Escape", disp.submap("reset"))
+	bind("Return", disp.global("rhine:capture-all"))
+	bind("Space", disp.global("rhine:capture-all"))
+	bind("C", disp.global("rhine:capture-colour"))
+end)
+
 -- Workspaces
 workspaces()
 
 bind("ALT + Tab", focus("e+1"))
+bindm_run("Tab", overview)

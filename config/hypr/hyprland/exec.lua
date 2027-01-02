@@ -8,7 +8,7 @@ start_once = {
   -- "/usr/lib/polkit-kde-authentication-agent-1",
   "clipse -listen",
   "hyprlauncher -d",
-  "noctalia" -- disabled while testing nonchalant (double bar/notifications)
+  os.getenv("HOME") .. "/.local/bin/rhine start" -- Rhine or Noctalia: `rhine use`, `rhine back`
 }
 
 on_start(function()

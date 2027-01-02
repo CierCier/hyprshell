@@ -4,10 +4,15 @@ local function region(args)
     return "region=$(slurp) && hyprscreenshot --notify --region \"$region\" " .. args
 end
 
+-- Rhine has its own capture tool. The rest is for when it is not running.
+local function rhine(mode, otherwise)
+    return os.getenv("HOME") .. "/.local/bin/rhine capture " .. mode .. " || { " .. otherwise .. "; }"
+end
+
 return {
-    area   = region("--action copy,save"),
-    copy   = region("--action copy"),
-    screen = "hyprscreenshot --notify --all",
-    edit   = "hyprscreenshot --notify", -- interactive: select, annotate, then copy or save
-    ocr    = "~/.config/hypr/scripts/ocr",
+    area   = rhine("area", region("--action copy,save")), -- select, annotate, then copy or save
+    copy   = rhine("copy", region("--action copy")),
+    screen = rhine("screen", "hyprscreenshot --notify --all"),
+    edit   = rhine("area", "hyprscreenshot --notify"),
+    ocr    = rhine("text", "~/.config/hypr/scripts/ocr"),
 }

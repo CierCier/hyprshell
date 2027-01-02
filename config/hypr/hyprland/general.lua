@@ -1,14 +1,12 @@
-local colors = require("colors")
-
 hl.config({
     general = {
         gaps_in = 2,
         gaps_out = 0,
         gaps_workspaces = 2,
-        border_size = 2,
+        border_size = 1,
         col = {
-            active_border = colors.primary_fixed,
-            inactive_border = colors.outline,
+            active_border = "rgba(a9bfe8cc)",      -- the blue and the glass edge in config/quickshell/theme/Tone.qml
+            inactive_border = "rgba(ccd9ff29)",
         },
         resize_on_border = true,
         -- no_focus_fallback = true, -- Check if this exists in 0.55
@@ -23,7 +21,7 @@ hl.config({
     },
 
     decoration = {
-        rounding = 8,
+        rounding = 16,
         blur = {
             enabled = true,
             xray = false,
@@ -42,7 +40,11 @@ hl.config({
         dim_special = 0,
 
 		shadow = {
-			enabled = false
+			enabled = true,     -- floating windows only, see rules.lua
+			range = 36,
+			render_power = 3,
+			offset = "0 10",
+			color = "rgba(05080f2e)",
 		},
 
 		glow = {

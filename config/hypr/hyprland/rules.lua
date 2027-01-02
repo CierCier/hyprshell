@@ -21,6 +21,13 @@ hl.window_rule({
     border_color = colors.primary_fixed .. " " .. colors.primary_fixed_dim
 })
 
+-- Only what floats casts a shadow.
+hl.window_rule({
+    name = "tiled-no-shadow",
+    match = { float = false },
+    no_shadow = true
+})
+
 -- Layer Rules
 hl.layer_rule({
     name = "gtk-layer-shell-blur",
@@ -38,6 +45,24 @@ hl.layer_rule({
   ignore_alpha = 0.5,
   blur = true,
   blur_popups = true,
+})
+
+-- config/quickshell. Hyprland blurs behind it and fades it, as the blur can only fade with the surface.
+hl.layer_rule({
+  name = "rhine",
+  match = { namespace = "^rhine-(bar|stage|capture|toasts|osd|polkit)$" },
+  ignore_alpha = 0.2,
+  blur = true,
+})
+hl.layer_rule({
+  name = "rhine-fade",
+  match = { namespace = "^rhine-.*" },
+  animation = "fade",
+})
+hl.layer_rule({
+  name = "rhine-noanim",
+  match = { namespace = "^rhine-(wallpaper|edge)$" },
+  no_anim = true,
 })
 
 hl.layer_rule({
