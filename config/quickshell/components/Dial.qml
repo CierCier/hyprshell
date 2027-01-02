@@ -7,23 +7,26 @@ import qs.services
 Item {
     id: dial
     property Tone pal: Theme.main
-    // On opening both hands settle the last little way to now.
-    property real sweep: 0
-    SequentialAnimation {
-        running: true
-        PauseAnimation { duration: Theme.touch * Theme.step }
-        NumberAnimation { target: dial; property: "sweep"; to: 1; duration: Theme.long; easing.type: Easing.OutCubic }
-    }
     width: 400
     height: 400
     readonly property real c: width / 2
     readonly property real ring: 184      // the minute moon
     readonly property real orbit: 147     // the hour moon
-    property real hours: Clock.hours
-    Behavior on hours { Glide { duration: Theme.drift } }
-    readonly property real behind: 0.03 * (1 - sweep)
-    readonly property real minuteTurn: (hours % 1 - behind + 1) % 1
-    readonly property real hourTurn: (hours / 12 % 1 - behind + 1) % 1
+    // The hands stand where the time is, to the second, and creep round with it. No easing: a step is less
+    // than a tenth of a pixel.
+    property real hours: Clock.hours()
+    Timer {
+        running: dial.visible && !Idle.dark
+        interval: Theme.second / 4
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: dial.hours = Clock.hours()
+    }
+    readonly property real minuteTurn: hours % 1
+    readonly property real hourTurn: hours / 12 % 1
+    function phase(turn: real): real {      // in steps, as each one paints the moon again
+        return Math.round(turn * 360) / 360;
+    }
 
     function on(r: real, turn: real): point {
         const a = turn * 2 * Math.PI;
@@ -40,24 +43,23 @@ Item {
             g.reset();
             const c = dial.c;
             g.strokeStyle = g.fillStyle = ink;
-            g.lineWidth = 1;
-            // Minutes, longer on the hours, longest on the quarters.
+            g.lineWidth = 1.5;      // any finer and the slanted ticks look lighter than the upright ones
+            g.lineCap = "round";
+            g.globalAlpha = 0.5;
+            // Both rings have twelve marks alike for the hours, and small ones alike between.
+            // Outside, a tick for each minute, clear of the line that fills.
             for (let i = 0; i < 60; i++) {
-                const a = i / 60 * Math.PI * 2, len = i % 15 === 0 ? 14 : i % 5 === 0 ? 8 : 3;
-                g.globalAlpha = i % 5 === 0 ? 0.75 : 0.35;
+                const a = i / 60 * Math.PI * 2, from = dial.ring - 6, to = from - (i % 5 === 0 ? 10 : 3);
                 g.beginPath();
-                g.moveTo(c + Math.sin(a) * dial.ring, c - Math.cos(a) * dial.ring);
-                g.lineTo(c + Math.sin(a) * (dial.ring - len), c - Math.cos(a) * (dial.ring - len));
+                g.moveTo(c + Math.sin(a) * from, c - Math.cos(a) * from);
+                g.lineTo(c + Math.sin(a) * to, c - Math.cos(a) * to);
                 g.stroke();
             }
-            // The dotted orbit from the login screen.
-            g.globalAlpha = 0.5;
-            for (let i = 0; i < 180; i++) {
-                if (i % 30 > 22)
-                    continue;
-                const a = i / 180 * Math.PI * 2;
+            // Inside, the orbit of the hour moon: a dot for every five minutes.
+            for (let i = 0; i < 144; i++) {
+                const a = i / 144 * Math.PI * 2;
                 g.beginPath();
-                g.arc(c + Math.cos(a) * dial.orbit, c + Math.sin(a) * dial.orbit, i % 15 === 0 ? 1.7 : 0.9, 0, Math.PI * 2);
+                g.arc(c + Math.sin(a) * dial.orbit, c - Math.cos(a) * dial.orbit, i % 12 === 0 ? 2 : 0.8, 0, Math.PI * 2);
                 g.fill();
             }
         }
@@ -77,7 +79,7 @@ Item {
                 radiusX: dial.ring
                 radiusY: dial.ring
                 startAngle: -90
-                sweepAngle: 360 * Math.max(0, dial.hours % 1 - dial.behind)
+                sweepAngle: 360 * dial.minuteTurn
             }
         }
     }
@@ -88,7 +90,7 @@ Item {
         y: at.y - height / 2
         width: 26
         height: 26
-        phase: dial.minuteTurn
+        phase: dial.phase(dial.minuteTurn)
         rim: dial.pal.blue
     }
     Moon {
@@ -97,7 +99,7 @@ Item {
         y: at.y - height / 2
         width: 42
         height: 42
-        phase: dial.hourTurn
+        phase: dial.phase(dial.hourTurn)
         rim: dial.pal.night ? dial.pal.faint : Theme.sky.moonDark
     }
     Num {

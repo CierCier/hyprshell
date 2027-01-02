@@ -5,7 +5,9 @@ import Quickshell
 Singleton {
     readonly property date now: clock.date
     // Local hours since 1970, so hands driven by it never turn back at midnight.
-    readonly property real hours: (Math.floor(now.getTime() / 60000) - now.getTimezoneOffset()) / 60
+    function hours(): real {
+        return Date.now() / 3600000 - new Date().getTimezoneOffset() / 60;
+    }
 
     // Qt counts "h" to 23 unless it also writes AM or PM.
     readonly property string time: Prefs.clock24 ? Qt.formatTime(now, "HH:mm") : `${(now.getHours() + 11) % 12 + 1}:${Qt.formatTime(now, "mm")}`
