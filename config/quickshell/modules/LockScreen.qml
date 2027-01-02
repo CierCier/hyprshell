@@ -10,7 +10,8 @@ Scope {
         locked: Lock.locked
         // Something else, such as hyprlock, already holds the screen.
         onLockedChanged: if (!locked && Lock.locked) Lock.end()
-        onSecureChanged: if (secure && Lock.sleepy) nap.restart()
+        readonly property bool ready: secure && Lock.sleepy     // it may have been locked for a while
+        onReadyChanged: if (ready) nap.restart()
         WlSessionLockSurface {
             id: surface
             color: Theme.sky.paper

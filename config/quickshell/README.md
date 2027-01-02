@@ -44,7 +44,7 @@ If the shell crashes behind it, the screen stays locked: Quickshell comes back t
 
 The gear in the controls panel, `Super+I`, or `rhine toggle settings`. Everything takes effect at once, except how many copies the clipboard keeps, which counts from the next start.
 
-Playing video and Stay awake hold off the lock and the dark screen. Once locked, nothing does.
+Playing video and Stay awake hold off the lock, the dark screen and suspend. Once locked, they no longer keep the screen lit, but Stay awake still holds off suspend. Suspend is set to never until you choose a time.
 
 The choices are kept in `~/.local/state/quickshell/by-shell/rhine/prefs.json`. You can edit that file while the shell runs. `services/Prefs.qml` lists every name, its default and what it takes.
 
@@ -66,7 +66,8 @@ Click the song in the bar. Every player works. The words come from a `.lrc` file
 - Nothing you can click has a flat fill. It is a `Lens`, or a row under a `Track`.
 - No hard colours. Nothing is pure black, pure white or full-strength blue; take colours from `theme/Tone.qml`.
 - Times, corners, text sizes and colours have names in `theme/Theme.qml`. Use those, not numbers. A new choice goes in `services/Prefs.qml` and gets a row in `modules/Settings.qml`.
-- Make a new `IdleMonitor` for a new timeout, as `services/Idle.qml` does. Quickshell 0.3.2 goes deaf if one changes while it is on.
+- Make a new `IdleMonitor` for a new timeout, as `services/Idle.qml` does. Quickshell 0.3.2 goes deaf if one changes while it is on. They must also be gone before it quits, or it crashes.
+- A list that scrolls goes in a `Porthole`, not `clip: true`, or the shadows of its rows are cut at the sides.
 - Motion runs once, to lead the eye, then stops. Nothing animates while idle.
 - Do not import `QtQuick.Layouts`. It was seen to crash Quickshell 0.3.2 on Qt 6.12.
 - Only the password unlocks (`services/Lock.qml`). Never add an unlock to the IPC. Config changes are not picked up while locked, because a reload would forget the lock.

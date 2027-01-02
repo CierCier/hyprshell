@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import qs.theme
 
-// A level drawn as the star chart's tick ruler: blue up to the value, with a survey node as the handle.
+// A level drawn as the star chart's tick ruler: blue up to the value, with a star on a pin as the handle.
 Item {
     id: root
     property Tone pal: Theme.main
@@ -37,23 +37,26 @@ Item {
             opacity: !root.dim && at <= root.shown + 0.001 ? 1 : 0.45
         }
     }
-    Lens {
-        x: root.shown * root.span - 2
-        y: -5
-        width: 18
-        height: 18
-        radius: width / 2
-        pal: root.pal
-        active: !root.dim
-        depth: 0.34
-        hovered: grip.containsMouse
-        pressed: grip.pressed
+    // Where it stands. As fine as the ticks; the star on top is what you take hold of.
+    Item {
+        id: pin
+        readonly property bool held: grip.containsMouse || grip.pressed
+        x: Math.round((root.start + 7 + root.shown * root.span) * root.density) / root.density - root.start
         Rectangle {
-            anchors.centerIn: parent
-            width: 5
-            height: 5
+            y: -2
+            width: root.stroke
+            height: 24
+            color: root.dim ? root.pal.faint : root.pal.blue
+        }
+        Rectangle {
+            x: (root.stroke - width) / 2
+            y: -5
+            width: 6
+            height: 6
             radius: width / 2
             color: root.dim ? root.pal.faint : root.pal.blue
+            scale: pin.held ? 1.3 : 1
+            Behavior on scale { NumberAnimation { duration: Theme.quick } }
         }
     }
     SequentialAnimation {

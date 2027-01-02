@@ -67,91 +67,93 @@ Item {
             }
         }
 
-        ListView {
-            id: strip
-            focus: true
+        Porthole {
             x: 22
             y: 58
             width: parent.width - 44
             height: 158
-            orientation: ListView.Horizontal
-            spacing: 12
-            clip: true
-            model: root.shown
-            keyNavigationEnabled: true
-            highlightMoveDuration: settle.running ? 0 : 560     // opens where it should be, without running there
-            preferredHighlightBegin: width / 2 - 126
-            preferredHighlightEnd: width / 2 + 126
-            highlightRangeMode: ListView.ApplyRange
-            onCountChanged: {
-                settle.restart();
-                currentIndex = Math.max(0, root.shown.indexOf(Wall.path));
-                positionViewAtIndex(currentIndex, ListView.Center);
-            }
-            Timer { id: settle; interval: Theme.still }
-            Keys.onReturnPressed: Wall.set(root.shown[currentIndex])
-            WheelHandler {
-                onWheel: w => strip.currentIndex = Math.max(0, Math.min(strip.count - 1, strip.currentIndex + (w.angleDelta.y > 0 ? -1 : 1)))
-            }
+            ListView {
+                id: strip
+                anchors.fill: parent
+                focus: true
+                orientation: ListView.Horizontal
+                spacing: 12
+                model: root.shown
+                keyNavigationEnabled: true
+                highlightMoveDuration: settle.running ? 0 : Theme.drift     // opens where it should be, without running there
+                preferredHighlightBegin: width / 2 - 126
+                preferredHighlightEnd: width / 2 + 126
+                highlightRangeMode: ListView.ApplyRange
+                onCountChanged: {
+                    settle.restart();
+                    currentIndex = Math.max(0, root.shown.indexOf(Wall.path));
+                    positionViewAtIndex(currentIndex, ListView.Center);
+                }
+                Timer { id: settle; interval: Theme.still }
+                Keys.onReturnPressed: Wall.set(root.shown[currentIndex])
+                WheelHandler {
+                    onWheel: w => strip.currentIndex = Math.max(0, Math.min(strip.count - 1, strip.currentIndex + (w.angleDelta.y > 0 ? -1 : 1)))
+                }
 
-            delegate: Arrive {
-                id: plate
-                order: Math.min(8, Math.abs(index - strip.currentIndex)) * 1.5
-                dy: 8
-                required property int index
-                required property string modelData
-                readonly property bool kept: Wall.path === modelData
-                width: 252
-                height: 158
-                ClippingRectangle {
-                    anchors.fill: parent
-                    anchors.margins: plate.ListView.isCurrentItem ? 0 : 5
-                    radius: Theme.control
-                    color: "transparent"
-                    Behavior on anchors.margins { Glide { duration: Theme.fade } }
-                    Image {
+                delegate: Arrive {
+                    id: plate
+                    order: Math.min(8, Math.abs(index - strip.currentIndex)) * 1.5
+                    dy: 8
+                    required property int index
+                    required property string modelData
+                    readonly property bool kept: Wall.path === modelData
+                    width: 252
+                    height: 158
+                    ClippingRectangle {
                         anchors.fill: parent
-                        asynchronous: true
-                        source: `file://${plate.modelData}`
-                        sourceSize.width: 504
-                        fillMode: Image.PreserveAspectCrop
-                        opacity: status === Image.Ready ? 1 : 0
+                        anchors.margins: plate.ListView.isCurrentItem ? 0 : 5
+                        radius: Theme.control
+                        color: "transparent"
+                        Behavior on anchors.margins { Glide { duration: Theme.fade } }
+                        Image {
+                            anchors.fill: parent
+                            asynchronous: true
+                            source: `file://${plate.modelData}`
+                            sourceSize.width: 504
+                            fillMode: Image.PreserveAspectCrop
+                            opacity: status === Image.Ready ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: Theme.fade } }
+                        }
+                    }
+                    // The one under the lens.
+                    Lens {
+                        anchors.fill: parent
+                        opacity: plate.ListView.isCurrentItem ? 1 : 0
+                        visible: opacity > 0
                         Behavior on opacity { NumberAnimation { duration: Theme.fade } }
                     }
-                }
-                // The one under the lens.
-                Lens {
-                    anchors.fill: parent
-                    opacity: plate.ListView.isCurrentItem ? 1 : 0
-                    visible: opacity > 0
-                    Behavior on opacity { NumberAnimation { duration: Theme.fade } }
-                }
-                // Deep enough blue for the tick to read over any picture.
-                Lens {
-                    visible: plate.kept
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.margins: 12
-                    width: 24
-                    height: 24
-                    radius: Theme.row
-                    glow: Theme.sky.blue
-                    active: true
-                    depth: 0.82
-                    Icon {
-                        anchors.centerIn: parent
-                        name: "check"
-                        size: 13
-                        stroke: 2
-                        color: Theme.sky.moonLit
+                    // Deep enough blue for the tick to read over any picture.
+                    Lens {
+                        visible: plate.kept
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: 12
+                        width: 24
+                        height: 24
+                        radius: Theme.row
+                        glow: Theme.sky.blue
+                        active: true
+                        depth: 0.82
+                        Icon {
+                            anchors.centerIn: parent
+                            name: "check"
+                            size: 13
+                            stroke: 2
+                            color: Theme.sky.moonLit
+                        }
                     }
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        strip.currentIndex = plate.index;
-                        Wall.set(plate.modelData);
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            strip.currentIndex = plate.index;
+                            Wall.set(plate.modelData);
+                        }
                     }
                 }
             }

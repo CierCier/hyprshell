@@ -257,109 +257,112 @@ Item {
             }
         }
 
-        GridView {
-            id: grid
-            readonly property int across: root.tiles ? 3 : 1
+        Porthole {
+            id: view
             x: 18
             y: 124
             width: 438
             height: parent.height - y - 14
-            clip: true
-            cellWidth: width / across
-            cellHeight: root.tiles ? 104 : 50
-            model: ScriptModel {
-                values: Clip.items
-                objectProp: "id"
-            }
-            boundsBehavior: Flickable.StopAtBounds
-            highlightMoveDuration: 220
-            highlight: Item {}      // keeps the scrolling smooth; the lens is its own
-            Track {
-                parent: grid.contentItem
-                z: -1
-                inset: 4
-                radius: Theme.control
-                active: true
-                depth: Theme.main.night ? 0.16 : 0.1
-                resting: grid.currentItem
-            }
-            delegate: Arrive {
-                id: entry
-                required property int index
-                required property var modelData
-                order: root.settled ? -2 : Math.min(index, 9) * 0.8
-                width: grid.cellWidth
-                height: grid.cellHeight
+            GridView {
+                id: grid
+                anchors.fill: parent
+                readonly property int across: root.tiles ? 3 : 1
+                cellWidth: width / across
+                cellHeight: root.tiles ? 104 : 50
+                model: ScriptModel {
+                    values: Clip.items
+                    objectProp: "id"
+                }
+                boundsBehavior: Flickable.StopAtBounds
+                highlightMoveDuration: Theme.fade
+                highlight: Item {}      // keeps the scrolling smooth; the lens is its own
+                Track {
+                    parent: grid.contentItem
+                    z: -1
+                    inset: 4
+                    radius: Theme.control
+                    active: true
+                    depth: Theme.main.night ? 0.16 : 0.1
+                    resting: grid.currentItem
+                }
+                delegate: Arrive {
+                    id: entry
+                    required property int index
+                    required property var modelData
+                    order: root.settled ? -2 : Math.min(index, 9) * 0.8
+                    width: grid.cellWidth
+                    height: grid.cellHeight
 
-                ClippingRectangle {
-                    id: thumb
-                    visible: entry.modelData.kind === "image"
-                    x: root.tiles ? 11 : 12
-                    y: root.tiles ? 11 : 8
-                    width: root.tiles ? parent.width - 22 : 52
-                    height: root.tiles ? parent.height - 22 : 34
-                    radius: root.tiles ? 10 : 8
-                    color: "transparent"
-                    Image {
-                        anchors.fill: parent
-                        source: thumb.visible ? `file://${entry.modelData.path}` : ""
-                        sourceSize: Qt.size(260, 0)
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
+                    ClippingRectangle {
+                        id: thumb
+                        visible: entry.modelData.kind === "image"
+                        x: root.tiles ? 11 : 12
+                        y: root.tiles ? 11 : 8
+                        width: root.tiles ? parent.width - 22 : 52
+                        height: root.tiles ? parent.height - 22 : 34
+                        radius: root.tiles ? 10 : 8
+                        color: "transparent"
+                        Image {
+                            anchors.fill: parent
+                            source: thumb.visible ? `file://${entry.modelData.path}` : ""
+                            sourceSize: Qt.size(260, 0)
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                        }
                     }
-                }
-                Rectangle {
-                    id: swatch
-                    visible: entry.modelData.kind === "color"
-                    x: 18
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 20
-                    height: 20
-                    radius: Theme.chip
-                    color: visible ? root.paint(entry.modelData.head) : "transparent"
-                    border.width: 1
-                    border.color: Theme.main.line
-                }
-                Icon {
-                    visible: !thumb.visible && !swatch.visible
-                    x: 20
-                    anchors.verticalCenter: parent.verticalCenter
-                    name: root.glyph(entry.modelData)
-                    color: entry.GridView.isCurrentItem ? Theme.main.blue : Theme.main.faint
-                }
-                Txt {
-                    visible: !root.tiles
-                    anchors.left: parent.left
-                    anchors.leftMargin: thumb.visible ? 76 : 50
-                    anchors.right: pinned.left
-                    anchors.rightMargin: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    font.family: entry.modelData.code ? "IBM Plex Mono" : Theme.sans
-                    font.pixelSize: entry.modelData.code ? 12 : 13
-                    text: root.named(entry.modelData)
-                }
-                Icon {
-                    id: pinned
-                    anchors.right: parent.right
-                    anchors.rightMargin: 16
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: entry.modelData.pinned && !root.tiles
-                    size: 13
-                    name: "pin"
-                    color: Theme.main.blue
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-                    onPositionChanged: if (!root.editing) grid.currentIndex = entry.index
-                    onClicked: e => root.editing ? undefined : e.button === Qt.MiddleButton ? root.erase(entry.index) : Clip.use(entry.modelData.id, true)
+                    Rectangle {
+                        id: swatch
+                        visible: entry.modelData.kind === "color"
+                        x: 18
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 20
+                        height: 20
+                        radius: Theme.chip
+                        color: visible ? root.paint(entry.modelData.head) : "transparent"
+                        border.width: 1
+                        border.color: Theme.main.line
+                    }
+                    Icon {
+                        visible: !thumb.visible && !swatch.visible
+                        x: 20
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: root.glyph(entry.modelData)
+                        color: entry.GridView.isCurrentItem ? Theme.main.blue : Theme.main.faint
+                    }
+                    Txt {
+                        visible: !root.tiles
+                        anchors.left: parent.left
+                        anchors.leftMargin: thumb.visible ? 76 : 50
+                        anchors.right: pinned.left
+                        anchors.rightMargin: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        font.family: entry.modelData.code ? "IBM Plex Mono" : Theme.sans
+                        font.pixelSize: entry.modelData.code ? 12 : 13
+                        text: root.named(entry.modelData)
+                    }
+                    Icon {
+                        id: pinned
+                        anchors.right: parent.right
+                        anchors.rightMargin: 16
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: entry.modelData.pinned && !root.tiles
+                        size: 13
+                        name: "pin"
+                        color: Theme.main.blue
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                        onPositionChanged: if (!root.editing) grid.currentIndex = entry.index
+                        onClicked: e => root.editing ? undefined : e.button === Qt.MiddleButton ? root.erase(entry.index) : Clip.use(entry.modelData.id, true)
+                    }
                 }
             }
         }
         Txt {
-            anchors.centerIn: grid
+            anchors.centerIn: view
             visible: grid.count === 0
             color: Theme.main.faint
             font.italic: true

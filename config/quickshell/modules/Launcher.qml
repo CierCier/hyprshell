@@ -164,67 +164,70 @@ Item {
             }
         }
 
-        GridView {
-            id: grid
-            readonly property int columns: 6
+        Porthole {
+            id: view
             x: 20
             y: 96
             width: parent.width - 40
             height: parent.height - 112
             visible: !root.sum
-            clip: true
-            cellWidth: width / columns
-            cellHeight: 102
-            model: ScriptModel { values: [...root.results] }
-            boundsBehavior: Flickable.StopAtBounds
-            highlightMoveDuration: 260
-            highlight: Item {}      // keeps the scrolling smooth; the lens is its own
-            Track {
-                parent: grid.contentItem
-                z: -1
-                inset: 5
-                radius: Theme.tile
-                active: true
-                depth: Theme.main.night ? 0.16 : 0.1
-                resting: grid.currentItem
-            }
-            delegate: Arrive {
-                id: app
-                // A wave down and away from the search row, on opening only.
-                order: root.settled ? -2 : 1 + Math.floor(index / 6) * 1.6 + index % 6 * 0.7
-                required property int index
-                required property DesktopEntry modelData
-                width: grid.cellWidth
-                height: grid.cellHeight
-                Image {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: 15
-                    width: 46
-                    height: 46
-                    sourceSize: Qt.size(92, 92)
-                    asynchronous: true
-                    source: root.icon(app.modelData)
+            GridView {
+                id: grid
+                anchors.fill: parent
+                readonly property int columns: 6
+                cellWidth: width / columns
+                cellHeight: 102
+                model: ScriptModel { values: [...root.results] }
+                boundsBehavior: Flickable.StopAtBounds
+                highlightMoveDuration: Theme.fade
+                highlight: Item {}      // keeps the scrolling smooth; the lens is its own
+                Track {
+                    parent: grid.contentItem
+                    z: -1
+                    inset: 5
+                    radius: Theme.tile
+                    active: true
+                    depth: Theme.main.night ? 0.16 : 0.1
+                    resting: grid.currentItem
                 }
-                Txt {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: 69
-                    width: parent.width - 20
-                    horizontalAlignment: Text.AlignHCenter
-                    font.pixelSize: Theme.small
-                    font.weight: app.GridView.isCurrentItem ? Font.DemiBold : Font.Normal
-                    text: app.modelData.name
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onPositionChanged: grid.currentIndex = app.index
-                    onClicked: root.launch(app.modelData)
+                delegate: Arrive {
+                    id: app
+                    // A wave down and away from the search row, on opening only.
+                    order: root.settled ? -2 : 1 + Math.floor(index / 6) * 1.6 + index % 6 * 0.7
+                    required property int index
+                    required property DesktopEntry modelData
+                    width: grid.cellWidth
+                    height: grid.cellHeight
+                    Image {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 15
+                        width: 46
+                        height: 46
+                        sourceSize: Qt.size(92, 92)
+                        asynchronous: true
+                        source: root.icon(app.modelData)
+                    }
+                    Txt {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 69
+                        width: parent.width - 20
+                        horizontalAlignment: Text.AlignHCenter
+                        font.pixelSize: Theme.small
+                        font.weight: app.GridView.isCurrentItem ? Font.DemiBold : Font.Normal
+                        text: app.modelData.name
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onPositionChanged: grid.currentIndex = app.index
+                        onClicked: root.launch(app.modelData)
+                    }
                 }
             }
         }
         Txt {
-            anchors.centerIn: grid
+            anchors.centerIn: view
             visible: !root.sum && grid.count === 0
             color: Theme.main.faint
             font.italic: true

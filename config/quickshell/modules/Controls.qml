@@ -146,6 +146,7 @@ Item {
                     width: parent.cell
                     visible: Sys.profile !== ""
                     icon: ({ quiet: "leaf", "low-power": "leaf", performance: "zap" })[Sys.profile] ?? "gauge"
+                    steps: true
                     label: Sys.profile.charAt(0).toUpperCase() + Sys.profile.slice(1)
                     onClicked: Sys.nextProfile()
                 }
@@ -261,64 +262,66 @@ Item {
             Component.onCompleted: if (Net.wifi) Net.wifi.scannerEnabled = true
             Component.onDestruction: if (Net.wifi) Net.wifi.scannerEnabled = false
 
-            ListView {
-                id: nets
+            Porthole {
                 anchors.fill: parent
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                Track {
-                    id: netLens
-                    parent: nets.contentItem
-                    z: -1
-                    radius: Theme.row
-                }
-                model: ScriptModel {
-                    values: [...(Net.wifi?.networks.values ?? [])].filter(n => n.name).sort((a, b) => b.connected - a.connected || b.known - a.known || Math.round(b.signalStrength * 4) - Math.round(a.signalStrength * 4) || a.name.localeCompare(b.name))    // in steps, or the list never sits still
-                }
-                delegate: Column {
-                    id: entry
-                    required property var modelData
-                    readonly property bool asked: wifi.asking === modelData
-                    width: ListView.view.width
+                ListView {
+                    id: nets
+                    anchors.fill: parent
+                    boundsBehavior: Flickable.StopAtBounds
+                    Track {
+                        id: netLens
+                        parent: nets.contentItem
+                        z: -1
+                        radius: Theme.row
+                    }
+                    model: ScriptModel {
+                        values: [...(Net.wifi?.networks.values ?? [])].filter(n => n.name).sort((a, b) => b.connected - a.connected || b.known - a.known || Math.round(b.signalStrength * 4) - Math.round(a.signalStrength * 4) || a.name.localeCompare(b.name))    // in steps, or the list never sits still
+                    }
+                    delegate: Column {
+                        id: entry
+                        required property var modelData
+                        readonly property bool asked: wifi.asking === modelData
+                        width: ListView.view.width
 
-                    Connections {
-                        target: entry.modelData
-                        function onConnectionFailed(reason) {
-                            wifi.trouble = reason === ConnectionFailReason.NoSecrets || reason === ConnectionFailReason.WifiAuthTimeout ? "That password did not work" : "Could not connect";
-                            wifi.asking = entry.modelData;
+                        Connections {
+                            target: entry.modelData
+                            function onConnectionFailed(reason) {
+                                wifi.trouble = reason === ConnectionFailReason.NoSecrets || reason === ConnectionFailReason.WifiAuthTimeout ? "That password did not work" : "Could not connect";
+                                wifi.asking = entry.modelData;
+                            }
                         }
-                    }
-                    Choice {
-                        width: parent.width
-                        onHoveredChanged: netLens.look(this, hovered)
-                        icon: Net.bars(entry.modelData.signalStrength)
-                        label: entry.modelData.name
-                        current: entry.modelData.connected
-                        note: entry.modelData.connected ? "Connected" : entry.modelData.stateChanging ? "Connecting" : entry.modelData.known ? "Saved" : ""
-                        onClicked: {
-                            const n = entry.modelData;
-                            wifi.trouble = "";
-                            if (n.connected)
-                                n.disconnect();
-                            else if (n.known || n.security === WifiSecurityType.Open || n.security === WifiSecurityType.Owe)
-                                n.connect();
-                            else
-                                wifi.asking = entry.asked ? null : n;
+                        Choice {
+                            width: parent.width
+                            onHoveredChanged: netLens.look(this, hovered)
+                            icon: Net.bars(entry.modelData.signalStrength)
+                            label: entry.modelData.name
+                            current: entry.modelData.connected
+                            note: entry.modelData.connected ? "Connected" : entry.modelData.stateChanging ? "Connecting" : entry.modelData.known ? "Saved" : ""
+                            onClicked: {
+                                const n = entry.modelData;
+                                wifi.trouble = "";
+                                if (n.connected)
+                                    n.disconnect();
+                                else if (n.known || n.security === WifiSecurityType.Open || n.security === WifiSecurityType.Owe)
+                                    n.connect();
+                                else
+                                    wifi.asking = entry.asked ? null : n;
+                            }
+                            onRightClicked: if (entry.modelData.known) entry.modelData.forget()
                         }
-                        onRightClicked: if (entry.modelData.known) entry.modelData.forget()
-                    }
-                    Field {
-                        visible: entry.asked
-                        x: 8
-                        width: parent.width - 16
-                        icon: "lock"
-                        hint: wifi.trouble || "Password"
-                        secret: true
-                        onVisibleChanged: if (visible) input.forceActiveFocus()
-                        onAccepted: {
-                            entry.modelData.connectWithPsk(text);
-                            text = "";
-                            wifi.asking = null;
+                        Field {
+                            visible: entry.asked
+                            x: 8
+                            width: parent.width - 16
+                            icon: "lock"
+                            hint: wifi.trouble || "Password"
+                            secret: true
+                            onVisibleChanged: if (visible) input.forceActiveFocus()
+                            onAccepted: {
+                                entry.modelData.connectWithPsk(text);
+                                text = "";
+                                wifi.asking = null;
+                            }
                         }
                     }
                 }
@@ -343,31 +346,33 @@ Item {
                 }
             }
             Component.onDestruction: if (searching) searching.discovering = false
-            ListView {
-                id: devices
+            Porthole {
                 anchors.fill: parent
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                Track {
-                    id: deviceLens
-                    parent: devices.contentItem
-                    z: -1
-                    radius: Theme.row
-                }
-                model: ScriptModel {
-                    values: [...Bluetooth.devices.values].filter(d => d.paired || d.deviceName).sort((a, b) => b.connected - a.connected || b.paired - a.paired || a.name.localeCompare(b.name))
-                }
-                delegate: Choice {
-                    required property BluetoothDevice modelData
-                    readonly property string kind: modelData.icon
-                    width: ListView.view.width
-                    onHoveredChanged: deviceLens.look(this, hovered)
-                    icon: /head|audio/.test(kind) ? "headphones" : /keyboard/.test(kind) ? "keyboard" : /mouse|tablet/.test(kind) ? "mouse" : /phone/.test(kind) ? "smartphone" : "bluetooth"
-                    label: modelData.name
-                    current: modelData.connected
-                    note: modelData.pairing ? "Pairing" : modelData.state === BluetoothDeviceState.Connecting ? "Connecting" : modelData.connected ? (modelData.batteryAvailable ? `${Math.round(modelData.battery * 100)}%` : "Connected") : modelData.paired ? "Paired" : ""
-                    onClicked: modelData.connected ? modelData.disconnect() : modelData.paired ? modelData.connect() : modelData.pair()
-                    onRightClicked: if (modelData.paired) modelData.forget()
+                ListView {
+                    id: devices
+                    anchors.fill: parent
+                    boundsBehavior: Flickable.StopAtBounds
+                    Track {
+                        id: deviceLens
+                        parent: devices.contentItem
+                        z: -1
+                        radius: Theme.row
+                    }
+                    model: ScriptModel {
+                        values: [...Bluetooth.devices.values].filter(d => d.paired || d.deviceName).sort((a, b) => b.connected - a.connected || b.paired - a.paired || a.name.localeCompare(b.name))
+                    }
+                    delegate: Choice {
+                        required property BluetoothDevice modelData
+                        readonly property string kind: modelData.icon
+                        width: ListView.view.width
+                        onHoveredChanged: deviceLens.look(this, hovered)
+                        icon: /head|audio/.test(kind) ? "headphones" : /keyboard/.test(kind) ? "keyboard" : /mouse|tablet/.test(kind) ? "mouse" : /phone/.test(kind) ? "smartphone" : "bluetooth"
+                        label: modelData.name
+                        current: modelData.connected
+                        note: modelData.pairing ? "Pairing" : modelData.state === BluetoothDeviceState.Connecting ? "Connecting" : modelData.connected ? (modelData.batteryAvailable ? `${Math.round(modelData.battery * 100)}%` : "Connected") : modelData.paired ? "Paired" : ""
+                        onClicked: modelData.connected ? modelData.disconnect() : modelData.paired ? modelData.connect() : modelData.pair()
+                        onRightClicked: if (modelData.paired) modelData.forget()
+                    }
                 }
             }
             Txt {
@@ -381,43 +386,45 @@ Item {
     }
     Component {
         id: audioPage
-        Flickable {
-            clip: true
-            contentHeight: nodes.height
-            boundsBehavior: Flickable.StopAtBounds
-            Track {
-                id: nodeLens
-                parent: nodes.parent
-                z: -1
-                radius: Theme.row
-            }
-            Column {
-                id: nodes
-                width: parent.width
-                Txt { leftPadding: 12; bottomPadding: 4; font.pixelSize: Theme.small; color: Theme.main.faint; text: "Output" }
-                Repeater {
-                    model: Audio.sinks
-                    Choice {
-                        required property PwNode modelData
-                        width: nodes.width
-                        onHoveredChanged: nodeLens.look(this, hovered)
-                        icon: /head|ear|bud/i.test(label) ? "headphones" : "speaker"
-                        label: Audio.label(modelData)
-                        current: Audio.sink === modelData
-                        onClicked: Pipewire.preferredDefaultAudioSink = modelData
-                    }
+        Porthole {
+            Flickable {
+                anchors.fill: parent
+                contentHeight: nodes.height
+                boundsBehavior: Flickable.StopAtBounds
+                Track {
+                    id: nodeLens
+                    parent: nodes.parent
+                    z: -1
+                    radius: Theme.row
                 }
-                Txt { visible: Audio.sources.length > 0; leftPadding: 12; topPadding: 14; bottomPadding: 4; font.pixelSize: Theme.small; color: Theme.main.faint; text: "Input" }
-                Repeater {
-                    model: Audio.sources
-                    Choice {
-                        required property PwNode modelData
-                        width: nodes.width
-                        onHoveredChanged: nodeLens.look(this, hovered)
-                        icon: "mic"
-                        label: Audio.label(modelData)
-                        current: Audio.source === modelData
-                        onClicked: Pipewire.preferredDefaultAudioSource = modelData
+                Column {
+                    id: nodes
+                    width: parent.width
+                    Txt { leftPadding: 12; bottomPadding: 4; font.pixelSize: Theme.small; color: Theme.main.faint; text: "Output" }
+                    Repeater {
+                        model: Audio.sinks
+                        Choice {
+                            required property PwNode modelData
+                            width: nodes.width
+                            onHoveredChanged: nodeLens.look(this, hovered)
+                            icon: /head|ear|bud/i.test(label) ? "headphones" : "speaker"
+                            label: Audio.label(modelData)
+                            current: Audio.sink === modelData
+                            onClicked: Pipewire.preferredDefaultAudioSink = modelData
+                        }
+                    }
+                    Txt { visible: Audio.sources.length > 0; leftPadding: 12; topPadding: 14; bottomPadding: 4; font.pixelSize: Theme.small; color: Theme.main.faint; text: "Input" }
+                    Repeater {
+                        model: Audio.sources
+                        Choice {
+                            required property PwNode modelData
+                            width: nodes.width
+                            onHoveredChanged: nodeLens.look(this, hovered)
+                            icon: "mic"
+                            label: Audio.label(modelData)
+                            current: Audio.source === modelData
+                            onClicked: Pipewire.preferredDefaultAudioSource = modelData
+                        }
                     }
                 }
             }

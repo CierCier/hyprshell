@@ -8,6 +8,7 @@ Arrive {
     property string label
     property bool on: false
     property bool more: false
+    property bool steps: false      // goes through several, so it is never on or off
     signal clicked
     signal opened
 
@@ -20,16 +21,29 @@ Arrive {
         pressed: mouse.pressed
         pointer: Qt.point(mouse.mouseX, mouse.mouseY)
     }
-    Icon {
-        id: glyph
-        x: 14
+    Item {
+        id: disc
+        x: 8
         anchors.verticalCenter: parent.verticalCenter
-        size: 17
-        name: root.icon
-        color: root.on ? Theme.main.blue : Theme.main.ink
+        width: 32
+        height: 32
+        // Deep glass says on from across the room; the tint of the tile alone did not.
+        Lens {
+            anchors.fill: parent
+            visible: !root.steps
+            radius: width / 2
+            active: root.on
+            depth: 0.85
+        }
+        Icon {
+            anchors.centerIn: parent
+            size: 17
+            name: root.icon
+            color: root.on ? Theme.main.overBlue : root.steps ? Theme.main.ink : Theme.main.sub
+        }
     }
     Txt {
-        anchors.left: glyph.right
+        anchors.left: disc.right
         anchors.leftMargin: 10
         anchors.right: parent.right
         anchors.rightMargin: root.more ? 34 : 10

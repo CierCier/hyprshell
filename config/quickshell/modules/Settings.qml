@@ -34,7 +34,7 @@ Item {
         { name: "Idle and lock", icon: "lock", rows: [
             ["lockAfter", "Lock after, minutes", minutes],
             ["darkAfter", "Screen off after", minutes],
-            ["darkLocked", "Once locked", minutes],
+            ["suspendAfter", "Suspend after", [[0, "Never"], [10, "10"], [15, "15"], [30, "30"], [60, "60"], [120, "120"]]],
             ["lockOnSleep", "Lock on Suspend", yes],
             ["lockMusic", "Song on the lock screen", yes],
             ["lockCount", "Notification count", yes],

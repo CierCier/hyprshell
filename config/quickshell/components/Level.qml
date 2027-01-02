@@ -39,7 +39,7 @@ Arrive {
         anchors.right: parent.right
         anchors.rightMargin: root.spaced ? 26 : 2
         anchors.verticalCenter: parent.verticalCenter
-        width: 32
+        width: 38     // fits 100
         horizontalAlignment: Text.AlignRight
         font.pixelSize: Theme.figure
         color: ruler.dim ? Theme.main.faint : Theme.main.ink

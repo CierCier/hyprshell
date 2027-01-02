@@ -66,6 +66,7 @@ ShellRoot {
         function edit(path: string): void { Shot.edit(path) }
         function night(): void { Prefs.night = !Prefs.night }
         function dnd(): void { Prefs.dnd = !Prefs.dnd }
+        function awake(on: bool): void { Sys.awake = on }
         function wallpaper(path: string): void { Wall.set(path) }
     }
 }

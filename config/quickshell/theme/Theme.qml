@@ -30,6 +30,7 @@ Singleton {
     readonly property real control: 14 * Prefs.corners
     readonly property real tile: 16 * Prefs.corners
     readonly property real card: 20 * Prefs.corners
+    readonly property int lift: 9       // how far the shadow of a lens reaches past its edge
 
     // How long things take, in milliseconds. `Prefs.pace` stretches them all; 0 is no motion.
     // A timer that waits for one of these must use it too, never a number of its own.

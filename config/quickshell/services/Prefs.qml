@@ -29,7 +29,7 @@ Singleton {
 
     property alias lockAfter: data.lockAfter
     property alias darkAfter: data.darkAfter
-    property alias darkLocked: data.darkLocked
+    property alias suspendAfter: data.suspendAfter
     property alias lockOnSleep: data.lockOnSleep
     property alias lockMusic: data.lockMusic
     property alias lockCount: data.lockCount
@@ -89,7 +89,7 @@ Singleton {
 
             property int lockAfter: 5               // idle minutes; 0 is never, here and below
             property int darkAfter: 10              // idle minutes until the screen turns off
-            property int darkLocked: 1              // the same once locked
+            property int suspendAfter: 0            // idle minutes until the computer sleeps
             property bool lockOnSleep: true         // for Suspend on the power screen
             property bool lockMusic: true           // song and lyrics on the lock screen
             property bool lockCount: true           // how many notifications wait, on the lock screen
