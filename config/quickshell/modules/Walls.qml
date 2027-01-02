@@ -67,7 +67,8 @@ Item {
             }
         }
 
-        Porthole {
+        Item {
+            clip: true
             x: 22
             y: 58
             width: parent.width - 44

@@ -257,7 +257,8 @@ Item {
             }
         }
 
-        Porthole {
+        Item {
+            clip: true
             id: view
             x: 18
             y: 124

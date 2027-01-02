@@ -262,7 +262,8 @@ Item {
             Component.onCompleted: if (Net.wifi) Net.wifi.scannerEnabled = true
             Component.onDestruction: if (Net.wifi) Net.wifi.scannerEnabled = false
 
-            Porthole {
+            Item {
+                clip: true
                 anchors.fill: parent
                 ListView {
                     id: nets
@@ -346,7 +347,8 @@ Item {
                 }
             }
             Component.onDestruction: if (searching) searching.discovering = false
-            Porthole {
+            Item {
+                clip: true
                 anchors.fill: parent
                 ListView {
                     id: devices
@@ -386,7 +388,8 @@ Item {
     }
     Component {
         id: audioPage
-        Porthole {
+        Item {
+            clip: true
             Flickable {
                 anchors.fill: parent
                 contentHeight: nodes.height

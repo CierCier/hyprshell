@@ -18,7 +18,7 @@ Item {
     Behavior on scale { NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic } }
 
     ShaderEffect {
-        readonly property real pad: Theme.lift
+        readonly property real pad: 1
         readonly property real radius: root.radius
         readonly property vector2d size: Qt.vector2d(width, height)
         readonly property vector2d pointer: Qt.vector2d(root.pointer.x - root.width / 2, root.pointer.y - root.height / 2)
