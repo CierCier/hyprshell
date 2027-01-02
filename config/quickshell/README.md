@@ -40,25 +40,33 @@ Just type; each key adds a dot. Enter checks the password, Esc clears it. Suspen
 
 If the shell crashes behind it, the screen stays locked: Quickshell comes back to the same lock screen, and if it cannot, hyprlock takes over. If a right password is ever refused, switch to a text console with `Ctrl+Alt+F3`, log in and run `quickshell kill -p ~/.config/quickshell`. That hands the lock to hyprlock.
 
+### Settings
+
+The gear in the controls panel, `Super+I`, or `rhine toggle settings`. Everything takes effect at once, except how many copies the clipboard keeps, which counts from the next start.
+
+Playing video and Stay awake hold off the lock and the dark screen. Once locked, nothing does.
+
+The choices are kept in `~/.local/state/quickshell/by-shell/rhine/prefs.json`. You can edit that file while the shell runs. `services/Prefs.qml` lists every name, its default and what it takes.
+
 ### Lyrics
 
 Click the song in the bar. Every player works. The words come from a `.lrc` file beside the song, Cider, LRCLIB, or NetEase, in that order; the last two are sent the title, artist, album and length. The microphone in the panel turns lyrics off. Words fill one by one only when the source times each word.
 
 ## Where things are
 
-- `theme/` colours, fonts, sizes. Start here to change the look.
+- `theme/` colours, fonts, sizes, corners and times. Start here to change the look.
 - `components/` the parts. `Lens` is the glass every control is made of, `Track` is one lens that travels between controls, `Arrive` brings content in, in reading order.
 - `modules/` the bar, panels, toasts, wallpaper, password dialog.
 - `services/` sound, network, weather, notifications and the rest. `Ui.qml` knows which panel is open. Start apps with its `launch`, not `run`: `local/bin/rhine` gives the shell memory settings that apps should not inherit.
 - `scripts/` the clipboard history and the lyrics finder.
 - `shaders/lens.frag` the glass itself. After editing: `qsb --qt6 -o shaders/lens.frag.qsb shaders/lens.frag`
 
-Settings are kept in `~/.local/state/quickshell/by-shell/rhine/prefs.json`.
-
 ## Rules
 
 - Nothing you can click has a flat fill. It is a `Lens`, or a row under a `Track`.
 - No hard colours. Nothing is pure black, pure white or full-strength blue; take colours from `theme/Tone.qml`.
+- Times, corners, text sizes and colours have names in `theme/Theme.qml`. Use those, not numbers. A new choice goes in `services/Prefs.qml` and gets a row in `modules/Settings.qml`.
+- Make a new `IdleMonitor` for a new timeout, as `services/Idle.qml` does. Quickshell 0.3.2 goes deaf if one changes while it is on.
 - Motion runs once, to lead the eye, then stops. Nothing animates while idle.
 - Do not import `QtQuick.Layouts`. It was seen to crash Quickshell 0.3.2 on Qt 6.12.
 - Only the password unlocks (`services/Lock.qml`). Never add an unlock to the IPC. Config changes are not picked up while locked, because a reload would forget the lock.

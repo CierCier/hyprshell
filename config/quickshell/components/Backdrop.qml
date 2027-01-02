@@ -5,9 +5,9 @@ import qs.theme
 Item {
     id: backdrop
     property real hollow: 0     // radius of the clear space the lines leave in the middle
-    readonly property color ink: "#3d4763"
-    readonly property color blue: "#5b70b8"
-    readonly property color ghost: "#a9bac4"
+    readonly property color ink: Theme.sky.ink
+    readonly property color blue: Theme.sky.blue
+    readonly property color ghost: Theme.sky.ghost
 
     Image {
         anchors.fill: parent
@@ -18,8 +18,8 @@ Item {
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
-            GradientStop { position: 0.34; color: "#00f6f8fc" }
-            GradientStop { position: 0.6; color: "#99f6f8fc" }
+            GradientStop { position: 0.34; color: Qt.alpha(Theme.sky.paper, 0) }
+            GradientStop { position: 0.6; color: Qt.alpha(Theme.sky.paper, 0.6) }
         }
     }
 
@@ -115,8 +115,8 @@ Item {
         // They come after the controls, so the eye lands on those first.
         opacity: 0
         SequentialAnimation on opacity {
-            PauseAnimation { duration: 260 }
-            NumberAnimation { to: 1; duration: 500 }
+            PauseAnimation { duration: Theme.fade }
+            NumberAnimation { to: 1; duration: Theme.drift }
         }
 
         Repeater {
@@ -140,7 +140,7 @@ Item {
                 text: modelData[0]
                 font.family: Theme.serif
                 font.pixelSize: modelData[3]
-                color: ({ ink: backdrop.ink, blue: backdrop.blue, ghost: backdrop.ghost, star: "#b6c1da" })[modelData[4]]
+                color: ({ ink: backdrop.ink, blue: backdrop.blue, ghost: backdrop.ghost, star: Theme.sky.star })[modelData[4]]
                 opacity: modelData[6]
                 transform: Scale {
                     origin.x: 40

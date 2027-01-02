@@ -30,6 +30,11 @@ Item {
         onAccepted: Lock.submit()
         onActiveFocusChanged: if (!activeFocus) forceActiveFocus()
         Keys.onPressed: e => {
+            if (Idle.asleep) {
+                Idle.asleep = false;
+                e.accepted = true;
+                return;
+            }
             // Nothing reports Caps Lock, but a letter that disagrees with Shift gives it away.
             if (/^\p{L}$/u.test(e.text) && e.text.toLowerCase() !== e.text.toUpperCase())
                 Lock.caps = (e.text === e.text.toUpperCase()) !== Boolean(e.modifiers & Qt.ShiftModifier);
@@ -64,10 +69,10 @@ Item {
         hoverEnabled: true
         cursorShape: still ? Qt.BlankCursor : Qt.ArrowCursor
         onPositionChanged: {
-            still = false;
+            still = Idle.asleep = false;
             hush.restart();
         }
-        Timer { id: hush; interval: 2500; onTriggered: pointer.still = true }
+        Timer { id: hush; interval: Theme.read; onTriggered: pointer.still = true }
     }
 
     Item {
@@ -103,7 +108,7 @@ Item {
                     slide.enabled = opacity > 0;
                     turn = want;
                 }
-                Behavior on turn { id: slide; Glide { duration: 260 } }
+                Behavior on turn { id: slide; Glide { duration: Theme.fade } }
                 readonly property real a: turn * Math.PI / 180
                 x: 196 + Math.sin(a) * 226
                 y: 196 + Math.cos(a) * 226 + (here ? 0 : 5)
@@ -111,11 +116,11 @@ Item {
                 height: 8
                 opacity: here ? Lock.checking && !Lock.leaving ? 0.45 : 1 : 0
                 visible: opacity > 0
-                Behavior on opacity { NumberAnimation { duration: 220 } }
-                Behavior on y { enabled: !dot.here; NumberAnimation { duration: 220 } }
+                Behavior on opacity { NumberAnimation { duration: Theme.fade } }
+                Behavior on y { enabled: !dot.here; NumberAnimation { duration: Theme.fade } }
                 Rectangle {
                     anchors.fill: parent
-                    radius: 4
+                    radius: width / 2
                     color: root.pal.ink
                 }
             }
@@ -128,10 +133,10 @@ Item {
             y: 400 + (Lock.typed ? 52 : 18)
             Behavior on y { Glide {} }
             pal: root.pal
-            font.pixelSize: 15
+            font.pixelSize: Theme.large
             color: Lock.trouble ? root.pal.alert : root.pal.sub
             opacity: say ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 260 } }
+            Behavior on opacity { NumberAnimation { duration: Theme.fade } }
         }
     }
 
@@ -145,15 +150,15 @@ Item {
         pal: root.pal
         font.family: Theme.serif
         font.italic: true
-        font.pixelSize: 24
-        readonly property string want: Lyrics.line
+        font.pixelSize: Theme.verse
+        readonly property string want: Prefs.lockMusic ? Lyrics.line : ""
         onWantChanged: turn.restart()
         Component.onCompleted: text = want
         SequentialAnimation {
             id: turn
-            NumberAnimation { target: verse; property: "opacity"; to: 0; duration: 180 }
+            NumberAnimation { target: verse; property: "opacity"; to: 0; duration: Theme.quick }
             ScriptAction { script: verse.text = verse.want }
-            NumberAnimation { target: verse; property: "opacity"; to: 1; duration: 320 }
+            NumberAnimation { target: verse; property: "opacity"; to: 1; duration: Theme.move }
         }
     }
 
@@ -164,12 +169,12 @@ Item {
         y: root.height - 44 - height
         width: 290
         height: 64
-        visible: Media.active
+        visible: Prefs.lockMusic && Media.active
         ClippingRectangle {
             id: cover
             width: 64
             height: 64
-            radius: 14
+            radius: Theme.control
             color: root.pal.hover
             Icon {
                 anchors.centerIn: parent
@@ -196,7 +201,7 @@ Item {
                 width: parent.width
                 pal: root.pal
                 font.weight: Font.DemiBold
-                font.pixelSize: 14
+                font.pixelSize: Theme.strong
                 text: Media.player?.trackTitle ?? ""
             }
             Txt {
@@ -224,7 +229,7 @@ Item {
         Row {
             spacing: 18
             Row {
-                visible: Notifs.count > 0
+                visible: Prefs.lockCount && Notifs.count > 0
                 spacing: 7
                 Icon {
                     anchors.verticalCenter: parent.verticalCenter
@@ -235,7 +240,7 @@ Item {
                 Num {
                     anchors.verticalCenter: parent.verticalCenter
                     pal: root.pal
-                    font.pixelSize: 17
+                    font.pixelSize: Theme.lead
                     text: Notifs.count
                 }
             }
@@ -251,7 +256,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     pal: root.pal
                     color: charge.tint
-                    font.pixelSize: 17
+                    font.pixelSize: Theme.lead
                     text: Math.round(charge.level * 100)
                 }
             }
@@ -266,8 +271,8 @@ Item {
         asynchronous: false
         cache: false
         visible: opacity > 0
-        NumberAnimation on opacity { to: 0; duration: 700; easing.type: Easing.InOutQuad }
-        NumberAnimation { id: back; target: desktop; property: "opacity"; to: 1; duration: 440; easing.type: Easing.InOutQuad }
+        NumberAnimation on opacity { to: 0; duration: Theme.drift; easing.type: Easing.InOutQuad }
+        NumberAnimation { id: back; target: desktop; property: "opacity"; to: 1; duration: Theme.settle; easing.type: Easing.InOutQuad }
         Connections {
             target: Lock
             function onLeavingChanged() { if (Lock.leaving) back.start(); }

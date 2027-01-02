@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.theme
 
 // The lyrics of what is playing, from any player. scripts/lyrics.py finds them.
 Singleton {
@@ -38,7 +39,7 @@ Singleton {
     // Players change title, artist and length one after another.
     Timer {
         id: settle
-        interval: 500
+        interval: Theme.second / 2
         onTriggered: {
             if (!Media.active || !Prefs.lyrics)
                 return;
@@ -74,7 +75,7 @@ Singleton {
     }
     Timer {
         running: root.state === "offline"
-        interval: 30000
+        interval: 30 * Theme.second
         onTriggered: settle.restart()
     }
 
@@ -101,7 +102,7 @@ Singleton {
     onDriftChanged: place()
     Timer {
         id: tick
-        interval: 1000
+        interval: Theme.second
         repeat: true
         running: root.synced && (root.player?.isPlaying ?? false)
         onTriggered: root.place()
@@ -114,7 +115,7 @@ Singleton {
 
     Timer {
         running: root.synced && root.watchers > 0 && (root.player?.isPlaying ?? false)
-        interval: 3000
+        interval: 3 * Theme.second     // players drift, and do not say so
         repeat: true
         triggeredOnStart: true
         onTriggered: {

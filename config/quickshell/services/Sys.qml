@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.theme
 
 // Night light, stay-awake, the ASUS power profile, and the fan and temperature readout.
 Singleton {
@@ -24,7 +25,14 @@ Singleton {
 
     Process {
         id: sunset
-        command: ["hyprsunset", "-t", "4200"]
+        command: ["hyprsunset", "-t", Prefs.warmth]
+    }
+    Connections {
+        target: Prefs
+        function onWarmthChanged() {
+            if (root.warm)
+                Ui.run(["hyprctl", "hyprsunset", "temperature", Prefs.warmth]);
+        }
     }
     Process {
         id: setter
@@ -61,7 +69,7 @@ Singleton {
     }
     Timer {
         running: root.watching
-        interval: 3000
+        interval: 3 * Theme.second
         repeat: true
         triggeredOnStart: true
         onTriggered: reader.running = true

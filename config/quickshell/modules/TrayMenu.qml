@@ -29,12 +29,12 @@ Item {
         y: Theme.barTop + Theme.barHeight + 8
         width: 250
         height: list.height + 16
-        radius: 16
+        radius: Theme.tile
         contours: false
 
         Track {
             id: lens
-            radius: 10
+            radius: Theme.chip
         }
         Column {
             id: list

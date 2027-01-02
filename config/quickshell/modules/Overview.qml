@@ -56,7 +56,7 @@ Item {
         Ui.dispatch(`hl.dsp.window.close({ window = "address:0x${w.address}" })`, `closewindow address:0x${w.address}`);
         again.restart();
     }
-    Timer { id: again; interval: 120; onTriggered: Hyprland.refreshToplevels() }
+    Timer { id: again; interval: Theme.still; onTriggered: Hyprland.refreshToplevels() }
     Component.onCompleted: Hyprland.refreshToplevels()
 
     function fits(w: HyprlandToplevel): bool {
@@ -108,7 +108,7 @@ Item {
         id: chart
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
-        NumberAnimation on opacity { from: 0; to: 1; duration: 700 }
+        NumberAnimation on opacity { from: 0; to: 1; duration: Theme.drift }
         ShapePath {
             strokeColor: Theme.main.faint
             strokeWidth: 1
@@ -138,17 +138,17 @@ Item {
             z: root.moving && workspace === root.moving.workspace ? 2 : 1
             width: root.cardWidth
             height: root.cardHeight
-            Behavior on x { Glide { duration: 460 } }
-            Behavior on y { Glide { duration: 460 } }
+            Behavior on x { Glide { duration: Theme.settle } }
+            Behavior on y { Glide { duration: Theme.settle } }
 
             Item {
                 anchors.fill: parent
                 scale: card.picked ? 1.01 : 1
-                Behavior on scale { Glide { duration: 280 } }
+                Behavior on scale { Glide { duration: Theme.fade } }
 
                 ClippingRectangle {
                     anchors.fill: parent
-                    radius: 16
+                    radius: Theme.tile
                     color: Theme.main.wash      // hides the chart line behind it
                     Image {
                         anchors.fill: parent
@@ -161,7 +161,7 @@ Item {
                 }
                 Lens {
                     anchors.fill: parent
-                    radius: 16
+                    radius: Theme.tile
                     active: card.picked
                     hovered: over.containsMouse
                     pointer: Qt.point(over.mouseX, over.mouseY)
@@ -192,15 +192,15 @@ Item {
                         height: visible ? o.size[1] * card.shrink : 0
                         opacity: dim ? 0.22 : held ? 0.9 : 1
                         scale: held ? 0.94 : 1
-                        Behavior on opacity { NumberAnimation { duration: 180 } }
-                        Behavior on scale { Glide { duration: 280 } }
-                        Behavior on x { enabled: !win.held && !drag.pressed; Glide { duration: 420 } }
-                        Behavior on y { enabled: !win.held && !drag.pressed; Glide { duration: 420 } }
+                        Behavior on opacity { NumberAnimation { duration: Theme.quick } }
+                        Behavior on scale { Glide { duration: Theme.fade } }
+                        Behavior on x { enabled: !win.held && !drag.pressed; Glide { duration: Theme.settle } }
+                        Behavior on y { enabled: !win.held && !drag.pressed; Glide { duration: Theme.settle } }
 
                         ClippingRectangle {
                             anchors.fill: parent
                             anchors.margins: 1.5
-                            radius: 8
+                            radius: Theme.chip - 2
                             color: Theme.main.wash
                             // A capture ends when its window changes size. Then this starts another, until the size has settled.
                             Loader {
@@ -213,7 +213,7 @@ Item {
                                 }
                                 Timer {
                                     id: fresh
-                                    interval: 250
+                                    interval: Theme.linger
                                     onTriggered: {
                                         if (view.item?.hasContent)
                                             return;
@@ -226,7 +226,7 @@ Item {
                         Lens {
                             anchors.fill: parent
                             anchors.margins: 1
-                            radius: 9
+                            radius: Theme.chip - 1
                             active: win.found || drag.containsMouse || win.held
                             hovered: false
                         }
@@ -292,7 +292,7 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: parent.bottom
                 anchors.topMargin: 8
-                font.pixelSize: 20
+                font.pixelSize: Theme.figure
                 color: card.picked ? Theme.main.blue : card.modelData === root.current ? Theme.main.ink : Theme.main.sub
                 text: card.modelData
             }
@@ -302,7 +302,7 @@ Item {
     Num {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 34
-        font.pixelSize: 34
+        font.pixelSize: Theme.display
         font.weight: Font.Normal
         color: root.match || !root.query ? Theme.main.ink : Theme.main.faint
         text: root.query

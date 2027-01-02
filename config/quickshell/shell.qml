@@ -28,7 +28,7 @@ ShellRoot {
     }
     Timer {
         id: drop
-        interval: 20000
+        interval: 20000     // the next panel opens faster if this one is still loaded, but it costs memory
         onTriggered: stage.active = false
     }
     Connections {
@@ -51,7 +51,10 @@ ShellRoot {
     Polkit {}
     LockScreen {}
 
-    Component.onCompleted: Clip.list()      // the history records from the start, not from the first look
+    Component.onCompleted: {
+        Clip.list();    // the history records from the start, not from the first look
+        Idle.watch();
+    }
 
     IpcHandler {
         target: "shell"

@@ -37,7 +37,7 @@ Item {
     property real at: 0
     Timer {
         running: true
-        interval: 500
+        interval: Theme.second / 2
         repeat: true
         triggeredOnStart: true
         onTriggered: root.at = root.player?.position ?? 0
@@ -51,7 +51,7 @@ Item {
         x: Math.round((parent.width - 860) / 2)
         y: Theme.barTop + Theme.barHeight + 8
         width: root.wide ? 860 : 300
-        Behavior on width { enabled: root.settled; Glide { duration: 760 } }
+        Behavior on width { enabled: root.settled; Glide { duration: Theme.drift } }
         height: 460
 
         Arrive {
@@ -63,7 +63,7 @@ Item {
                 id: cover
                 width: 240
                 height: 240
-                radius: 18
+                radius: Theme.card
                 color: Theme.main.hover
                 Icon {
                     anchors.centerIn: parent
@@ -83,7 +83,7 @@ Item {
                 id: title
                 y: 256
                 width: parent.width
-                font.pixelSize: 17
+                font.pixelSize: Theme.lead
                 font.weight: Font.DemiBold
                 text: root.player?.trackTitle ?? ""
             }
@@ -105,14 +105,14 @@ Item {
             }
             Txt {
                 y: 346
-                font.pixelSize: 12
+                font.pixelSize: Theme.small
                 color: Theme.main.faint
                 text: root.time(root.at)
             }
             Txt {
                 y: 346
                 anchors.right: parent.right
-                font.pixelSize: 12
+                font.pixelSize: Theme.small
                 color: Theme.main.faint
                 text: root.time(root.player?.length ?? 0)
             }
@@ -173,16 +173,16 @@ Item {
                 target: verses
                 property: "contentY"
                 to: verses.goal
-                duration: 700
+                duration: Theme.drift
                 easing.type: Easing.InOutQuad
             }
             SequentialAnimation {
                 id: hop
-                NumberAnimation { target: verses; property: "opacity"; to: 0; duration: 170 }
+                NumberAnimation { target: verses; property: "opacity"; to: 0; duration: Theme.quick }
                 ScriptAction { script: verses.contentY = verses.goal }
-                NumberAnimation { target: verses; property: "opacity"; to: 1; duration: 260 }
+                NumberAnimation { target: verses; property: "opacity"; to: 1; duration: Theme.fade }
             }
-            Timer { id: rest; interval: 3500; onTriggered: verses.follow() }
+            Timer { id: rest; interval: Theme.read; onTriggered: verses.follow() }
             onDraggingChanged: {
                 glide.stop();
                 rest.restart();
@@ -209,7 +209,7 @@ Item {
                 width: verses.width
                 height: words.implicitHeight
                 opacity: !Lyrics.synced || rest.running || away === 0 ? 1 : away === 1 ? 0.55 : away === 2 ? 0.36 : 0.24
-                Behavior on opacity { NumberAnimation { duration: 320 } }
+                Behavior on opacity { NumberAnimation { duration: Theme.move } }
                 Verse {
                     id: words
                     width: parent.width

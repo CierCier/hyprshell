@@ -63,8 +63,8 @@ Singleton {
                     n.expire();
                 return;
             }
-            const crowd = root.toasts.slice(3);
-            root.toasts = [n, ...root.toasts.slice(0, 3)];
+            const crowd = root.toasts.slice(Prefs.toastCount - 1);
+            root.toasts = [n, ...root.toasts.slice(0, Prefs.toastCount - 1)];
             crowd.filter(t => t.transient).forEach(t => t.expire());
         }
     }

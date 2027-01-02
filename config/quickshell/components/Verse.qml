@@ -20,7 +20,7 @@ Item {
         font.pixelSize: root.size
         font.weight: Font.DemiBold
         color: root.here && Lyrics.synced ? Theme.main.blue : Theme.main.ink
-        Behavior on color { ColorAnimation { duration: 260 } }
+        Behavior on color { ColorAnimation { duration: Theme.fade } }
         text: root.line.text || "· · ·"
     }
     Flow {

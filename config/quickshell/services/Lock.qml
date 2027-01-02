@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pam
+import qs.theme
 
 // Locks the session. modules/LockScreen.qml is what you see. Only the right password ends it:
 // never add a way to unlock to the IPC.
@@ -30,11 +31,15 @@ Singleton {
         Ui.close();
         Shot.close();
         stamp = Date.now();
-        room.interval = busy ? 260 : 1;     // an open panel leaves first, or it would be there on the way back
+        room.interval = busy ? Theme.leave : 1;     // an open panel leaves first, or it would be there on the way back
         room.restart();
         limit.restart();
     }
     function suspend() {
+        if (!Prefs.lockOnSleep) {
+            Ui.run(["systemctl", "suspend"]);
+            return;
+        }
         sleepy = true;
         lock();
     }
@@ -47,22 +52,23 @@ Singleton {
     }
     Process {
         id: grab
-        onExited: root.engage()
+        onExited: if (root.stamp) root.engage()
     }
     // No picture is no reason not to lock.
-    Timer { id: limit; interval: 900; onTriggered: root.engage() }
+    Timer { id: limit; interval: Theme.second; onTriggered: root.engage() }
     function engage() {
         if (locked)
             return;
         limit.stop();
         room.stop();
+        grab.running = false;               // a screen that is off may never answer
         typed = trouble = "";
         caps = checking = leaving = false;
         Quickshell.watchFiles = false;      // a reload would forget that the screen is locked
         locked = true;
         loaded.restart();
     }
-    Timer { id: loaded; interval: 3000; onTriggered: root.forget() }
+    Timer { id: loaded; interval: 3 * Theme.second; onTriggered: root.forget() }
     function forget() {
         Ui.run(["sh", "-c", 'rm -f -- "$1"-*.ppm', "sh", temp]);
     }
@@ -97,7 +103,7 @@ Singleton {
         }
     }
     // A timer, not the end of the fade: a screen that is off draws no frames.
-    Timer { id: away; interval: 520; onTriggered: root.end() }
+    Timer { id: away; interval: Theme.settle + 80; onTriggered: root.end() }
     function end() {
         locked = leaving = checking = sleepy = false;
         typed = trouble = stamp = "";

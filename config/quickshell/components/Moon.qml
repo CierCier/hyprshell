@@ -1,13 +1,14 @@
 import QtQuick
+import qs.theme
 
 // The moon at a point in its cycle: 0 new, 0.5 full.
 Canvas {
     id: root
     property real phase: 0.5
-    property color lit: "#eef1f7"
-    property color dark: "#4b5673"
-    property color rim: "#4b5673"
-    property color sea: "#b4c0da"
+    property color lit: Theme.sky.moonLit
+    property color dark: Theme.sky.moonDark
+    property color rim: Theme.sky.moonDark
+    property color sea: Theme.sky.moonSea
 
     onPhaseChanged: requestPaint()
     onLitChanged: requestPaint()

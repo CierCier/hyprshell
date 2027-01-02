@@ -8,7 +8,7 @@ Item {
     required property Tone pal
     property int offset: 0
     readonly property date first: new Date(Clock.now.getFullYear(), Clock.now.getMonth() + offset, 1)
-    readonly property int lead: (first.getDay() + 6) % 7    // Monday first
+    readonly property int lead: (first.getDay() - Prefs.weekStart + 7) % 7
     readonly property int days: new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
     readonly property real cell: width / 7
 
@@ -16,7 +16,7 @@ Item {
 
     Num {
         id: title
-        font.pixelSize: 23
+        font.pixelSize: Theme.title
         text: Qt.formatDate(root.first, root.offset === 0 ? "MMMM" : "MMMM yyyy")
         MouseArea {
             anchors.fill: parent
@@ -31,15 +31,15 @@ Item {
         IconBtn { icon: "chevron-right"; tint: root.pal.sub; onClicked: root.offset++ }
     }
     Repeater {
-        model: ["M", "T", "W", "T", "F", "S", "S"]
+        model: ["S", "M", "T", "W", "T", "F", "S"]
         Txt {
             required property int index
             required property string modelData
-            x: index * root.cell
+            x: (index - Prefs.weekStart + 7) % 7 * root.cell
             y: 44
             width: root.cell
             horizontalAlignment: Text.AlignHCenter
-            font.pixelSize: 11
+            font.pixelSize: Theme.tiny
             color: root.pal.faint
             text: modelData
         }
@@ -63,7 +63,7 @@ Item {
             }
             Txt {
                 anchors.centerIn: parent
-                color: parent.today ? root.pal.blue : (parent.index + root.lead) % 7 > 4 ? root.pal.faint : root.pal.ink
+                color: parent.today ? root.pal.blue : [0, 6].includes((parent.index + root.first.getDay()) % 7) ? root.pal.faint : root.pal.ink
                 font.weight: parent.today ? Font.DemiBold : Font.Normal
                 text: parent.index + 1
             }

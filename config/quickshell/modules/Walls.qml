@@ -27,7 +27,7 @@ Item {
 
         Track {
             id: folder
-            radius: 14
+            radius: Theme.control
             active: true
         }
         Row {
@@ -88,7 +88,7 @@ Item {
                 currentIndex = Math.max(0, root.shown.indexOf(Wall.path));
                 positionViewAtIndex(currentIndex, ListView.Center);
             }
-            Timer { id: settle; interval: 120 }
+            Timer { id: settle; interval: Theme.still }
             Keys.onReturnPressed: Wall.set(root.shown[currentIndex])
             WheelHandler {
                 onWheel: w => strip.currentIndex = Math.max(0, Math.min(strip.count - 1, strip.currentIndex + (w.angleDelta.y > 0 ? -1 : 1)))
@@ -106,9 +106,9 @@ Item {
                 ClippingRectangle {
                     anchors.fill: parent
                     anchors.margins: plate.ListView.isCurrentItem ? 0 : 5
-                    radius: 14
+                    radius: Theme.control
                     color: "transparent"
-                    Behavior on anchors.margins { Glide { duration: 280 } }
+                    Behavior on anchors.margins { Glide { duration: Theme.fade } }
                     Image {
                         anchors.fill: parent
                         asynchronous: true
@@ -116,7 +116,7 @@ Item {
                         sourceSize.width: 504
                         fillMode: Image.PreserveAspectCrop
                         opacity: status === Image.Ready ? 1 : 0
-                        Behavior on opacity { NumberAnimation { duration: 260 } }
+                        Behavior on opacity { NumberAnimation { duration: Theme.fade } }
                     }
                 }
                 // The one under the lens.
@@ -124,7 +124,7 @@ Item {
                     anchors.fill: parent
                     opacity: plate.ListView.isCurrentItem ? 1 : 0
                     visible: opacity > 0
-                    Behavior on opacity { NumberAnimation { duration: 240 } }
+                    Behavior on opacity { NumberAnimation { duration: Theme.fade } }
                 }
                 // Deep enough blue for the tick to read over any picture.
                 Lens {
@@ -134,8 +134,8 @@ Item {
                     anchors.margins: 12
                     width: 24
                     height: 24
-                    radius: 12
-                    glow: "#4f64ad"
+                    radius: Theme.row
+                    glow: Theme.sky.blue
                     active: true
                     depth: 0.82
                     Icon {
@@ -143,7 +143,7 @@ Item {
                         name: "check"
                         size: 13
                         stroke: 2
-                        color: "#eef1f7"
+                        color: Theme.sky.moonLit
                     }
                 }
                 MouseArea {

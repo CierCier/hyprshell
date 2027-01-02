@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import qs.theme
 import qs.services
 
 // The sky. Fades up from black at login, and crossfades when the picture changes.
@@ -39,7 +40,7 @@ PanelWindow {
         z: root.front === this ? 1 : 0
         opacity: root.front === this ? 1 : 0
         onStatusChanged: if (status === Image.Ready && root.front !== this && source.toString() === root.wanted) root.swap(this)
-        Behavior on opacity { NumberAnimation { duration: 900; easing.type: Easing.InOutQuad } }
+        Behavior on opacity { NumberAnimation { duration: Theme.long; easing.type: Easing.InOutQuad } }
         onOpacityChanged: if (opacity === 0 && root.front !== this && source.toString() !== root.wanted) source = ""     // let the old picture go
     }
     Plate { id: a }

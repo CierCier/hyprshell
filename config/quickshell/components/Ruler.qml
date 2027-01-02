@@ -20,7 +20,7 @@ Item {
     property int order: 0
     property real sweep: interactive ? 0.95 : 1     // settles the last little way on opening
     property real shown: Math.max(0, Math.min(1, value)) * sweep
-    Behavior on shown { enabled: !root.interactive; Glide { duration: 200 } }
+    Behavior on shown { enabled: !root.interactive; Glide { duration: Theme.quick } }
 
     implicitHeight: 24
 
@@ -42,7 +42,7 @@ Item {
         y: -5
         width: 18
         height: 18
-        radius: 9
+        radius: width / 2
         pal: root.pal
         active: !root.dim
         depth: 0.34
@@ -52,14 +52,14 @@ Item {
             anchors.centerIn: parent
             width: 5
             height: 5
-            radius: 2.5
+            radius: width / 2
             color: root.dim ? root.pal.faint : root.pal.blue
         }
     }
     SequentialAnimation {
         running: root.interactive
-        PauseAnimation { duration: 40 + root.order * 22 }
-        NumberAnimation { target: root; property: "sweep"; to: 1; duration: 420; easing.type: Theme.ease }
+        PauseAnimation { duration: (root.order + 2) * Theme.step }
+        NumberAnimation { target: root; property: "sweep"; to: 1; duration: Theme.settle; easing.type: Theme.ease }
     }
     MouseArea {
         id: grip

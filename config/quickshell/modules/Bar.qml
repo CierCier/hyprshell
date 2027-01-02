@@ -17,7 +17,8 @@ PanelWindow {
     screen: modelData
     anchors { top: true; left: true; right: true }
     implicitHeight: 60
-    exclusionMode: ExclusionMode.Ignore
+    exclusiveZone: Theme.barTop + Theme.barHeight + 2
+    exclusionMode: Prefs.bar === "always" ? ExclusionMode.Normal : ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "rhine-bar"
@@ -29,7 +30,7 @@ PanelWindow {
     readonly property Tone pal: Theme.bar
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(modelData)
     readonly property bool panelHere: Ui.panel !== "" && !["session", "overview"].includes(Ui.panel) && Ui.panelScreen === modelData
-    readonly property bool shown: !covered || panelHere || Shot.showing || hover.hovered || touch.hovered || linger.running
+    readonly property bool shown: Prefs.bar === "always" || (Prefs.bar === "aside" && !covered) || panelHere || Shot.showing || hover.hovered || touch.hovered || linger.running
 
     // True when a window reaches under the bar on the visible workspace.
     readonly property bool covered: {
@@ -50,14 +51,14 @@ PanelWindow {
     }
     Timer {
         id: settle
-        interval: 60
+        interval: Theme.still
         onTriggered: Hyprland.refreshToplevels()
     }
     Component.onCompleted: Hyprland.refreshToplevels()
     // Hyprland sends no event while a floating window is dragged, so look again while one is here.
     Timer {
         running: root.monitor?.activeWorkspace?.toplevels.values.some(w => w.lastIpcObject?.floating) ?? false
-        interval: 1000
+        interval: Theme.second
         repeat: true
         onTriggered: Hyprland.refreshToplevels()
     }
@@ -65,7 +66,7 @@ PanelWindow {
     // Keeps the bar a moment after the pointer leaves, so a slip does not lose it.
     Timer {
         id: linger
-        interval: 350
+        interval: Theme.linger
     }
     // What is left when the bar is away: the top edge, which brings it back.
     PanelWindow {
@@ -110,7 +111,7 @@ PanelWindow {
                 radius: Theme.barHeight / 2
                 contours: false
                 shadow: false
-                Behavior on y { Glide { duration: 300 } }
+                Behavior on y { Glide { duration: Theme.move } }
 
                 Track {
                     id: lens
@@ -176,7 +177,7 @@ PanelWindow {
                             height: 28
                             Txt {
                                 id: song
-                                property string next: Lyrics.line || (Media.player?.trackTitle ?? "")
+                                property string next: (Prefs.barLyrics && Lyrics.line) || (Media.player?.trackTitle ?? "")
                                 onNextChanged: if (root.shown) change.restart(); else text = next
                                 Component.onCompleted: text = next
                                 x: 10
@@ -186,9 +187,9 @@ PanelWindow {
                                 font.italic: true
                                 SequentialAnimation {
                                     id: change
-                                    NumberAnimation { target: song; property: "opacity"; to: 0; duration: 160 }
+                                    NumberAnimation { target: song; property: "opacity"; to: 0; duration: Theme.quick }
                                     ScriptAction { script: song.text = song.next }
-                                    NumberAnimation { target: song; property: "opacity"; to: 1; duration: 260 }
+                                    NumberAnimation { target: song; property: "opacity"; to: 1; duration: Theme.fade }
                                 }
                             }
                             MouseArea {
@@ -215,8 +216,8 @@ PanelWindow {
                         Num {
                             id: digits
                             pal: root.pal
-                            font.pixelSize: 19
-                            text: Qt.formatTime(Clock.now, "HH:mm")
+                            font.pixelSize: Theme.figure
+                            text: Clock.time
                         }
                         Txt {
                             anchors.baseline: digits.baseline
@@ -308,7 +309,7 @@ PanelWindow {
                         icon: Audio.icon
                         onClicked: Ui.toggle("controls", this)
                         onRightClicked: Audio.toggleMute()
-                        onScrolled: s => Audio.setVolume(Audio.volume + s * 0.02)
+                        onScrolled: s => Audio.setVolume(Audio.volume + s * Prefs.scrollStep / 100)
                     }
                     IconBtn {
                         pal: root.pal
@@ -317,7 +318,7 @@ PanelWindow {
                         visible: Brightness.available
                         icon: "sun"
                         onClicked: Ui.toggle("controls", this)
-                        onScrolled: s => Brightness.set(Brightness.value + s * 0.02)
+                        onScrolled: s => Brightness.set(Brightness.value + s * Prefs.scrollStep / 100)
                     }
                     IconBtn {
                         pal: root.pal
@@ -353,7 +354,7 @@ PanelWindow {
                                 anchors.verticalCenter: parent.verticalCenter
                                 pal: root.pal
                                 color: battery.tint
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.small
                                 font.weight: Font.Medium
                                 text: Math.round(battery.level * 100)
                             }
@@ -380,7 +381,7 @@ PanelWindow {
                             y: 7
                             width: 6
                             height: 6
-                            radius: 3
+                            radius: width / 2
                             color: root.pal.blue
                         }
                     }

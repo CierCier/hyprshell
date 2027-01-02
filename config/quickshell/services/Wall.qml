@@ -7,7 +7,7 @@ Singleton {
     id: root
     readonly property string sky: `${Quickshell.shellDir}/art/sky.jpg`
     readonly property string path: Prefs.wallpaper || sky
-    readonly property string folder: `${Quickshell.env("HOME")}/Pictures/Wallpapers`
+    readonly property string folder: Prefs.wallpaperFolder || `${Quickshell.env("HOME")}/Pictures/Wallpapers`
     property var files: []
 
     // Luminance of the strip the bar sits on.

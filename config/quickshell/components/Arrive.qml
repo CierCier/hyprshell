@@ -19,7 +19,7 @@ Item {
 
     SequentialAnimation {
         running: true
-        PauseAnimation { duration: Math.max(0, 20 + root.order * 22) }
-        NumberAnimation { target: root; property: "t"; to: 1; duration: 380; easing.type: Theme.ease }
+        PauseAnimation { duration: Math.max(0, (root.order + 1) * Theme.step) }
+        NumberAnimation { target: root; property: "t"; to: 1; duration: Theme.move; easing.type: Theme.ease }
     }
 }

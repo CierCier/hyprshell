@@ -100,7 +100,7 @@ Item {
         color: root.mark.color
         Text {
             anchors.centerIn: parent
-            color: root.mark.color.hslLightness > 0.7 ? "#2b3450" : "#f4f6fb"
+            color: root.mark.color.hslLightness > 0.7 ? Theme.pens[4] : Theme.pens[5]
             font.family: Theme.serif
             font.weight: Font.DemiBold
             font.pixelSize: parent.width * 0.58

@@ -29,7 +29,7 @@ Item {
         hovered: mouse.containsMouse
         pressed: mouse.pressed
         pointer: Qt.point(mouse.mouseX, mouse.mouseY)
-        Behavior on opacity { NumberAnimation { duration: 160 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.quick } }
     }
     Icon {
         anchors.centerIn: parent
@@ -37,7 +37,7 @@ Item {
         size: root.size
         color: root.on ? root.pal.blue : root.tint
         scale: mouse.pressed ? 0.95 : 1
-        Behavior on scale { NumberAnimation { duration: 140 } }
+        Behavior on scale { NumberAnimation { duration: Theme.touch } }
     }
     MouseArea {
         id: mouse

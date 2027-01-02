@@ -32,8 +32,8 @@ PanelWindow {
         kind = what;
         hold.restart();
     }
-    Timer { running: true; interval: 2500; onTriggered: root.armed = true }
-    Timer { id: hold; interval: 1400 }
+    Timer { running: true; interval: Theme.read; onTriggered: root.armed = true }
+    Timer { id: hold; interval: Prefs.levelSeconds * 1000 }
 
     Connections {
         target: Audio
@@ -51,10 +51,10 @@ PanelWindow {
         anchors.centerIn: parent
         width: 340
         height: 52
-        radius: 26
+        radius: height / 2
         contours: false
         scale: hold.running ? 1 : 0.985
-        Behavior on scale { Glide { duration: 260 } }
+        Behavior on scale { Glide { duration: Theme.fade } }
 
         Icon {
             x: 20
@@ -76,7 +76,7 @@ PanelWindow {
             anchors.right: parent.right
             anchors.rightMargin: 22
             anchors.verticalCenter: parent.verticalCenter
-            font.pixelSize: 21
+            font.pixelSize: Theme.title
             color: root.off ? Theme.main.faint : Theme.main.ink
             text: Math.round(root.level * 100)
         }

@@ -42,14 +42,14 @@ FocusScope {
             selectionColor: root.pal.blue
             selectedTextColor: root.pal.overBlue
             font.family: Theme.sans
-            font.pixelSize: 15
+            font.pixelSize: Theme.large
             echoMode: root.secret ? TextInput.Password : TextInput.Normal
             onAccepted: root.accepted()
             Keys.onPressed: e => root.key(e)
             Txt {
                 visible: input.text === ""
                 color: root.pal.faint
-                font.pixelSize: 15
+                font.pixelSize: Theme.large
                 text: root.hint
             }
         }

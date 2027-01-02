@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import qs.theme
 import qs.services
 
 Scope {
@@ -12,7 +13,7 @@ Scope {
         onSecureChanged: if (secure && Lock.sleepy) nap.restart()
         WlSessionLockSurface {
             id: surface
-            color: "#c9d0de"
+            color: Theme.sky.paper
             LockFace {
                 anchors.fill: parent
                 name: surface.screen?.name ?? ""
@@ -21,7 +22,7 @@ Scope {
     }
     Timer {
         id: nap
-        interval: 800       // once the fade is over, so waking shows the lock screen
+        interval: Theme.drift + 100     // once the fade is over, so waking shows the lock screen
         onTriggered: {
             Lock.sleepy = false;
             Ui.run(["systemctl", "suspend"]);

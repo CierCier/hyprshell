@@ -4,7 +4,7 @@ import Quickshell.Widgets
 import qs.theme
 
 ClippingRectangle {
-    radius: 16
+    radius: Theme.tile
     color: Theme.main.hover
     Image {
         anchors.fill: parent

@@ -18,7 +18,7 @@ Scope {
         screen: Ui.screen
         anchors { top: true; bottom: true; left: true; right: true }
         exclusionMode: ExclusionMode.Ignore
-        color: Qt.rgba(0.02, 0.03, 0.08, 0.18)
+        color: Theme.sky.shade
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "rhine-polkit"
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
@@ -57,7 +57,7 @@ Scope {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 4
                         Txt {
-                            font.pixelSize: 22
+                            font.pixelSize: Theme.title
                             font.weight: Font.Bold
                             font.letterSpacing: -0.6
                             text: Quickshell.env("USER")

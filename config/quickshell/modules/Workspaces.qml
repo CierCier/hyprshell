@@ -61,8 +61,8 @@ Item {
                 color: star.urgent ? root.pal.alert : star.here ? root.pal.blue : star.lived ? root.pal.ink : root.pal.night ? "#1a2133" : "#e6eaf3"
                 border.width: star.here || star.lived ? 0 : 1
                 border.color: root.pal.faint
-                Behavior on width { Glide { duration: 280 } }
-                Behavior on color { ColorAnimation { duration: 200 } }
+                Behavior on width { Glide { duration: Theme.fade } }
+                Behavior on color { ColorAnimation { duration: Theme.quick } }
             }
             MouseArea {
                 anchors.fill: parent
@@ -78,18 +78,18 @@ Item {
         y: at.y - height / 2
         width: 17
         height: 17
-        radius: 8.5
+        radius: width / 2
         color: "transparent"
         border.width: 1.2
         border.color: root.pal.blue
         Lens {
             anchors.fill: parent
             pal: root.pal
-            radius: 8.5
+            radius: width / 2
             active: true
         }
-        Behavior on x { Glide { duration: 420 } }
-        Behavior on y { Glide { duration: 420 } }
+        Behavior on x { Glide { duration: Theme.settle } }
+        Behavior on y { Glide { duration: Theme.settle } }
     }
     WheelHandler {
         onWheel: w => Ui.focusWorkspace(w.angleDelta.y > 0 ? "e-1" : "e+1")

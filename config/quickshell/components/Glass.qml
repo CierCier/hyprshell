@@ -3,13 +3,14 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
 import qs.theme
+import qs.services
 
 // The login card: frosted wash, hairline edge, faint contour lines. Hyprland blurs what is behind it.
 Item {
     id: root
     property Tone pal: Theme.main
-    property real radius: 20
-    property bool contours: true
+    property real radius: Theme.card
+    property bool contours: Prefs.contours
     property bool shadow: true
     default property alias content: inner.data
 
@@ -26,7 +27,7 @@ Item {
         radius: root.radius
         blur: 36
         offset.y: 10
-        color: Qt.rgba(0.02, 0.03, 0.08, 0.18)
+        color: Theme.sky.shade
     }
     ClippingRectangle {
         id: inner

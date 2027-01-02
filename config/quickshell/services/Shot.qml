@@ -11,7 +11,7 @@ Singleton {
     property string file: ""        // the picture being worked on
     readonly property bool loose: mode === "edit"
     readonly property string temp: `${Quickshell.env("XDG_RUNTIME_DIR")}/rhine-capture`
-    readonly property string folder: `${Quickshell.env("XDG_SCREENSHOTS_DIR") || Quickshell.env("HOME") + "/Pictures/Screenshots"}`
+    readonly property string folder: Prefs.captureFolder || Quickshell.env("XDG_SCREENSHOTS_DIR") || `${Quickshell.env("HOME")}/Pictures/Screenshots`
     property bool open: false       // modules/CaptureStage.qml is up
     property ShellScreen screen: null
     function close() {
@@ -38,7 +38,7 @@ Singleton {
         // An earlier "Copied" does not belong in the picture.
         const stale = Notifs.toasts.filter(n => n.appName === "Capture");
         stale.forEach(n => Notifs.hide(n));
-        wait.interval = stale.length ? 260 : 1;
+        wait.interval = stale.length ? Theme.leave : 1;
         mode = how;
         screen = Ui.screen;
         const next = `${temp}-${Date.now()}.png`;
@@ -125,7 +125,7 @@ Singleton {
         roll.restart();
     }
     // Once the capture surface is off the screen, or it would be in the first frames.
-    Timer { id: roll; interval: 300; onTriggered: recorder.running = true }
+    Timer { id: roll; interval: Theme.leave; onTriggered: recorder.running = true }
     function stopRecording() {
         roll.stop();
         recorder.signal(2);     // wf-recorder finishes the file on interrupt

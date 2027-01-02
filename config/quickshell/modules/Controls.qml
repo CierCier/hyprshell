@@ -31,7 +31,7 @@ Item {
         y: Theme.barTop + Theme.barHeight + 8
         width: 380
         height: (Ui.page === "" ? home.height : 430) + 44
-        Behavior on height { Glide { duration: 380 } }
+        Behavior on height { Glide { duration: Theme.move } }
         Keys.onEscapePressed: Ui.page === "" ? Ui.close() : Ui.page = ""
 
         Column {
@@ -45,8 +45,8 @@ Item {
             opacity: here ? 1 : 0
             visible: opacity > 0
             enabled: here
-            Behavior on x { Glide { duration: 320 } }
-            Behavior on opacity { NumberAnimation { duration: 220 } }
+            Behavior on x { Glide { duration: Theme.move } }
+            Behavior on opacity { NumberAnimation { duration: Theme.fade } }
 
             Arrive {
                 width: parent.width
@@ -62,14 +62,14 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 1
                     Txt {
-                        font.pixelSize: 21
+                        font.pixelSize: Theme.title
                         font.weight: Font.Bold
                         font.letterSpacing: -0.6
                         text: Quickshell.env("USER")
                     }
                     Txt {
                         visible: root.battery?.isPresent ?? false
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.small
                         color: Theme.main.sub
                         text: {
                             const b = root.battery, level = `${Math.round((b?.percentage ?? 0) * 100)}%`;
@@ -85,6 +85,7 @@ Item {
                     spacing: 7
                     IconBtn { size: 17; icon: Prefs.night ? "sun" : "moon"; tint: Theme.main.sub; onClicked: Prefs.night = !Prefs.night }
                     IconBtn { size: 17; icon: "image"; tint: Theme.main.sub; onClicked: Ui.open("walls") }
+                    IconBtn { size: 17; icon: "settings"; tint: Theme.main.sub; onClicked: Ui.open("settings") }
                     IconBtn { size: 17; icon: "power"; tint: Theme.main.sub; onClicked: Ui.open("session") }
                 }
             }
@@ -191,17 +192,17 @@ Item {
                 order: 10
                 Row {
                     opacity: Sys.temperature > 0 ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 400 } }
+                    Behavior on opacity { NumberAnimation { duration: Theme.settle } }
                     spacing: 7
                     Icon { name: "fan"; size: 14; color: Theme.main.faint; anchors.verticalCenter: parent.verticalCenter }
                     Txt {
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.small
                         color: Theme.main.sub
                         text: Sys.fans.some(f => f > 0) ? Sys.fans.join(" / ") + " rpm" : "Fans off"
                     }
                     Item { width: 8; height: 1 }
                     Icon { name: "thermometer"; size: 14; color: Theme.main.faint; anchors.verticalCenter: parent.verticalCenter }
-                    Txt { font.pixelSize: 12; color: Theme.main.sub; text: `${Sys.temperature}°` }
+                    Txt { font.pixelSize: Theme.small; color: Theme.main.sub; text: `${Sys.temperature}°` }
                 }
             }
         }
@@ -225,8 +226,8 @@ Item {
             visible: opacity > 0
             enabled: here
             onVisibleChanged: if (!visible && !here) shown = ""
-            Behavior on x { Glide { duration: 320 } }
-            Behavior on opacity { NumberAnimation { duration: 220 } }
+            Behavior on x { Glide { duration: Theme.move } }
+            Behavior on opacity { NumberAnimation { duration: Theme.fade } }
 
             IconBtn {
                 x: -4
@@ -237,7 +238,7 @@ Item {
             Num {
                 x: 38
                 y: 1
-                font.pixelSize: 22
+                font.pixelSize: Theme.title
                 text: ({ wifi: "Wi-Fi", bluetooth: "Bluetooth", audio: "Sound" })[pages.shown] ?? ""
             }
             Loader {
@@ -269,7 +270,7 @@ Item {
                     id: netLens
                     parent: nets.contentItem
                     z: -1
-                    radius: 12
+                    radius: Theme.row
                 }
                 model: ScriptModel {
                     values: [...(Net.wifi?.networks.values ?? [])].filter(n => n.name).sort((a, b) => b.connected - a.connected || b.known - a.known || Math.round(b.signalStrength * 4) - Math.round(a.signalStrength * 4) || a.name.localeCompare(b.name))    // in steps, or the list never sits still
@@ -351,7 +352,7 @@ Item {
                     id: deviceLens
                     parent: devices.contentItem
                     z: -1
-                    radius: 12
+                    radius: Theme.row
                 }
                 model: ScriptModel {
                     values: [...Bluetooth.devices.values].filter(d => d.paired || d.deviceName).sort((a, b) => b.connected - a.connected || b.paired - a.paired || a.name.localeCompare(b.name))
@@ -388,12 +389,12 @@ Item {
                 id: nodeLens
                 parent: nodes.parent
                 z: -1
-                radius: 12
+                radius: Theme.row
             }
             Column {
                 id: nodes
                 width: parent.width
-                Txt { leftPadding: 12; bottomPadding: 4; font.pixelSize: 12; color: Theme.main.faint; text: "Output" }
+                Txt { leftPadding: 12; bottomPadding: 4; font.pixelSize: Theme.small; color: Theme.main.faint; text: "Output" }
                 Repeater {
                     model: Audio.sinks
                     Choice {
@@ -406,7 +407,7 @@ Item {
                         onClicked: Pipewire.preferredDefaultAudioSink = modelData
                     }
                 }
-                Txt { visible: Audio.sources.length > 0; leftPadding: 12; topPadding: 14; bottomPadding: 4; font.pixelSize: 12; color: Theme.main.faint; text: "Input" }
+                Txt { visible: Audio.sources.length > 0; leftPadding: 12; topPadding: 14; bottomPadding: 4; font.pixelSize: Theme.small; color: Theme.main.faint; text: "Input" }
                 Repeater {
                     model: Audio.sources
                     Choice {

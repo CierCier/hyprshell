@@ -27,7 +27,7 @@ PanelWindow {
     }
 
     // Keeps the surface while the last one leaves.
-    Timer { id: linger; interval: 400 }
+    Timer { id: linger; interval: Theme.fade + 150 }
     Connections {
         target: Notifs
         function onToastsChanged() { linger.restart(); }
@@ -44,12 +44,12 @@ PanelWindow {
         model: ScriptModel { values: [...Notifs.toasts] }
 
         displaced: Transition {
-            NumberAnimation { properties: "x,y"; duration: 420; easing.type: Easing.InOutQuad }
+            NumberAnimation { properties: "x,y"; duration: Theme.settle; easing.type: Easing.InOutQuad }
         }
         remove: Transition {
             id: going
-            NumberAnimation { property: "y"; to: going.ViewTransition.item.y - 6; duration: 260; easing.type: Easing.InQuad }
-            NumberAnimation { property: "opacity"; to: 0; duration: 260 }
+            NumberAnimation { property: "y"; to: going.ViewTransition.item.y - 6; duration: Theme.fade; easing.type: Easing.InQuad }
+            NumberAnimation { property: "opacity"; to: 0; duration: Theme.fade }
         }
 
         delegate: Item {
@@ -62,8 +62,8 @@ PanelWindow {
             property real t: 0
             SequentialAnimation {
                 running: true
-                PauseAnimation { duration: Notifs.toasts.length > 1 ? 280 : 40 }     // the others make room first
-                NumberAnimation { target: toast; property: "t"; to: 1; duration: 340; easing.type: Theme.ease }
+                PauseAnimation { duration: Notifs.toasts.length > 1 ? Theme.fade : Theme.step }     // the others make room first
+                NumberAnimation { target: toast; property: "t"; to: 1; duration: Theme.move; easing.type: Theme.ease }
             }
 
             // Keeps the notification readable until the toast has gone.
@@ -77,7 +77,7 @@ PanelWindow {
                 height: parent.height
                 opacity: toast.t
                 contours: false
-                radius: 18
+                radius: Theme.card
                 NotifCard {
                     id: card
                     width: parent.width
@@ -88,8 +88,9 @@ PanelWindow {
             HoverHandler { id: over }
             Timer {
                 // Critical ones, and ones sent with no timeout, wait for you.
+                readonly property int shortest: 2000     // some senders ask for a blink
                 running: !over.hovered && toast.modelData.urgency !== NotificationUrgency.Critical && toast.modelData.expireTimeout !== 0
-                interval: toast.modelData.expireTimeout > 0 ? Math.max(2000, toast.modelData.expireTimeout) : 5000
+                interval: toast.modelData.expireTimeout > 0 ? Math.max(shortest, toast.modelData.expireTimeout) : Prefs.toastSeconds * 1000
                 onTriggered: Notifs.hide(toast.modelData)
             }
         }

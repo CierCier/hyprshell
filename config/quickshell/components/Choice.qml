@@ -35,7 +35,7 @@ Item {
         anchors.right: parent.right
         anchors.rightMargin: 12
         anchors.verticalCenter: parent.verticalCenter
-        font.pixelSize: 12
+        font.pixelSize: Theme.small
         color: root.current ? Theme.main.blue : Theme.main.faint
         text: root.note
     }

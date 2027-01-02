@@ -33,7 +33,7 @@ Item {
         y: 13
         width: 36
         height: 36
-        radius: 10
+        radius: Theme.chip
         color: root.picture ? "transparent" : Theme.main.hover
         Image {
             anchors.fill: parent
@@ -87,7 +87,7 @@ Item {
                     required property NotificationAction modelData
                     width: Math.min(140, label.implicitWidth + 24)
                     height: 28
-                    radius: 10
+                    radius: Theme.chip
                     active: true
                     depth: 0.1
                     hovered: press.containsMouse
@@ -97,7 +97,7 @@ Item {
                         id: label
                         anchors.centerIn: parent
                         width: Math.min(implicitWidth, 116)
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.small
                         font.weight: Font.Medium
                         color: Theme.main.blue
                         text: action.modelData.text

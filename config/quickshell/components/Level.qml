@@ -41,7 +41,7 @@ Arrive {
         anchors.verticalCenter: parent.verticalCenter
         width: 32
         horizontalAlignment: Text.AlignRight
-        font.pixelSize: 18
+        font.pixelSize: Theme.figure
         color: ruler.dim ? Theme.main.faint : Theme.main.ink
         text: Math.round(root.value * 100)
     }

@@ -15,7 +15,7 @@ Item {
     property bool settled: false    // true once the opening wave is over
     Timer {
         running: true
-        interval: 700
+        interval: Theme.drift
         onTriggered: root.settled = true
     }
 
@@ -86,7 +86,7 @@ Item {
     }
     Timer {
         id: think
-        interval: 120
+        interval: Theme.still
         onTriggered: {
             qalc.asked = root.query;
             // "to -ft" asks for feet alone instead of feet and inches.
@@ -114,15 +114,15 @@ Item {
             anchors.rightMargin: 28
             anchors.bottom: parent.bottom
             anchors.bottomMargin: -60
-            font.pixelSize: 400
+            font.pixelSize: Theme.letter
             font.weight: Font.Normal
             color: Theme.main.ghost
             opacity: root.query && !root.sum ? 0.3 : 0
-            Behavior on opacity { NumberAnimation { duration: 240 } }
+            Behavior on opacity { NumberAnimation { duration: Theme.fade } }
             text: root.query.charAt(0).toUpperCase() || text
             transform: Translate { id: drift }
             onTextChanged: glide.restart()
-            NumberAnimation { id: glide; target: drift; property: "x"; from: 10; to: 0; duration: 420; easing.type: Theme.ease }
+            NumberAnimation { id: glide; target: drift; property: "x"; from: 10; to: 0; duration: Theme.settle; easing.type: Theme.ease }
         }
 
         Field {
@@ -152,7 +152,7 @@ Item {
             Num {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: Math.min(implicitWidth, 640)
-                font.pixelSize: 64
+                font.pixelSize: Theme.answer
                 font.weight: Font.Normal
                 text: root.answer
             }
@@ -183,7 +183,7 @@ Item {
                 parent: grid.contentItem
                 z: -1
                 inset: 5
-                radius: 16
+                radius: Theme.tile
                 active: true
                 depth: Theme.main.night ? 0.16 : 0.1
                 resting: grid.currentItem
@@ -210,7 +210,7 @@ Item {
                     y: 69
                     width: parent.width - 20
                     horizontalAlignment: Text.AlignHCenter
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.small
                     font.weight: app.GridView.isCurrentItem ? Font.DemiBold : Font.Normal
                     text: app.modelData.name
                 }

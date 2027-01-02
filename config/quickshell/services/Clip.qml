@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import qs.theme
 
 // Clipboard history. scripts/clip.py keeps it; this asks for what the panel shows.
 Singleton {
@@ -10,6 +11,7 @@ Singleton {
     property string query: ""
     property string kind: ""            // "" | text | link | color | image | files | pinned
     property list<var> items: []
+    readonly property int shown: 200    // more than anyone scrolls; search finds the rest
     property int asked: 0               // the newest list request; older answers are dropped
     signal listed
     signal filled(int id, string text)  // the whole text of one entry
@@ -24,9 +26,16 @@ Singleton {
         if (keeper.running)
             keeper.write(JSON.stringify(Object.assign({ op }, more)) + "\n");
     }
+    function tell() {
+        send("set", { read: Prefs.clipRead });
+    }
+    Connections {
+        target: Prefs
+        function onClipReadChanged() { root.tell(); }
+    }
     function list() {
         asked++;
-        send("list", { n: asked, q: query, kind, limit: 200 });
+        send("list", { n: asked, q: query, kind, limit: shown });
     }
     function act(op: string, id: int) {
         send(op, { id });
@@ -59,10 +68,14 @@ Singleton {
         running: true
         stdinEnabled: true
         command: ["python3", Quickshell.shellPath("scripts/clip.py"), "serve"]
+        environment: ({ RHINE_CLIP_KEEP: String(Prefs.clipKeep) })
         stdout: SplitParser {
             onRead: line => {
                 const m = JSON.parse(line);
-                if (m.event) {
+                if (m.event === "ready") {
+                    root.tell();
+                    root.list();
+                } else if (m.event) {
                     root.arrived();
                 } else if (m.op === "list" && m.n === root.asked) {
                     root.items = m.items;
@@ -85,7 +98,7 @@ Singleton {
     }
     Timer {
         id: again
-        interval: 4000
+        interval: 4 * Theme.second
         onTriggered: keeper.running = true
     }
 }

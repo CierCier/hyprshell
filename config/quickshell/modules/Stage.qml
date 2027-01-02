@@ -59,7 +59,7 @@ PanelWindow {
     }
     Timer {
         id: gone
-        interval: 70
+        interval: 70     // one frame on any screen, so the old surface is gone before the new one comes
         onTriggered: {
             root.held = "";     // a panel always starts afresh
             root.leaving = false;
@@ -92,7 +92,8 @@ PanelWindow {
                     tray: "TrayMenu.qml",
                     clipboard: "Clipboard.qml",
                     overview: "Overview.qml",
-                    music: "Music.qml"
+                    music: "Music.qml",
+                    settings: "Settings.qml"
                 })[root.held] ?? ""
             onLoaded: {
                 Ui.card = [...item.children].find(c => c instanceof Panel) ?? null;
@@ -111,7 +112,7 @@ PanelWindow {
                 xScale: size
                 yScale: size
             }
-            NumberAnimation { id: enter; target: grow; property: "size"; to: 1; duration: 360; easing.type: Theme.ease }
+            NumberAnimation { id: enter; target: grow; property: "size"; to: 1; duration: Theme.move; easing.type: Theme.ease }
         }
     }
 }

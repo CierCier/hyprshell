@@ -21,7 +21,7 @@ Item {
         Clip.failed = false;
         Clip.list();
     }
-    Timer { running: true; interval: 600; onTriggered: root.settled = true }
+    Timer { running: true; interval: Theme.drift; onTriggered: root.settled = true }
 
     property int keep: -1           // the entry to stay on when the list changes
     property int wanted: -1         // the entry to edit once its whole text is here
@@ -44,11 +44,11 @@ Item {
     }
     SequentialAnimation {
         id: turn
-        NumberAnimation { target: face; property: "opacity"; to: 0; duration: 90 }
+        NumberAnimation { target: face; property: "opacity"; to: 0; duration: Theme.touch }
         ScriptAction { script: root.show() }
-        NumberAnimation { target: face; property: "opacity"; to: 1; duration: 200 }
+        NumberAnimation { target: face; property: "opacity"; to: 1; duration: Theme.quick }
     }
-    Timer { id: fetch; interval: 90; onTriggered: if (root.item) Clip.send("full", { id: root.item.id }) }
+    Timer { id: fetch; interval: Theme.still; onTriggered: if (root.item) Clip.send("full", { id: root.item.id }) }
     Connections {
         target: Clip
         function onFilled(id, text) {
@@ -193,7 +193,7 @@ Item {
 
         Track {
             id: kindLens
-            radius: 14
+            radius: Theme.control
             active: true
         }
         Row {
@@ -251,7 +251,7 @@ Item {
                 anchors.rightMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
                 visible: clear.armed
-                font.pixelSize: 12
+                font.pixelSize: Theme.small
                 color: Theme.main.alert
                 text: "Press again to clear all but pinned"
             }
@@ -278,7 +278,7 @@ Item {
                 parent: grid.contentItem
                 z: -1
                 inset: 4
-                radius: 14
+                radius: Theme.control
                 active: true
                 depth: Theme.main.night ? 0.16 : 0.1
                 resting: grid.currentItem
@@ -315,7 +315,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 20
                     height: 20
-                    radius: 10
+                    radius: Theme.chip
                     color: visible ? root.paint(entry.modelData.head) : "transparent"
                     border.width: 1
                     border.color: Theme.main.line
@@ -384,7 +384,7 @@ Item {
             enabled: root.item !== null
             opacity: enabled ? 1 : 0
             visible: opacity > 0
-            Behavior on opacity { NumberAnimation { duration: 140 } }
+            Behavior on opacity { NumberAnimation { duration: Theme.touch } }
 
             Item {
                 id: face
@@ -401,7 +401,7 @@ Item {
                     asynchronous: true
                     mipmap: true
                     opacity: status === Image.Ready ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 180 } }
+                    Behavior on opacity { NumberAnimation { duration: Theme.quick } }
                 }
                 Flickable {
                     id: pages
@@ -458,7 +458,7 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: 148
                         height: 148
-                        radius: 74
+                        radius: width / 2
                         color: parent.visible ? root.paint(root.seen.head) : "transparent"
                         border.width: 1
                         border.color: Theme.main.line
@@ -497,7 +497,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 92
                             height: 62
-                            radius: 8
+                            radius: Theme.chip
                             color: "transparent"
                             Image {
                                 anchors.fill: parent
@@ -521,7 +521,7 @@ Item {
                             Txt { width: parent.width; text: file.modelData.name; font.strikeout: file.modelData.gone }
                             Txt {
                                 width: parent.width
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.tiny
                                 color: Theme.main.faint
                                 elide: Text.ElideLeft
                                 text: file.modelData.gone ? "No longer there" : file.modelData.path.replace(/\/[^\/]+\/?$/, "")
@@ -536,7 +536,7 @@ Item {
                 anchors.right: acts.left
                 anchors.rightMargin: 10
                 anchors.verticalCenter: acts.verticalCenter
-                font.pixelSize: 12
+                font.pixelSize: Theme.small
                 color: Theme.main.faint
                 text: !root.item ? "" : Clip.failed ? "That could not be copied" : root.editing ? "Ctrl+Enter saves" : [root.ago(root.item.used), root.item.kind === "image" ? `${root.item.width} × ${root.item.height}` : root.item.lines > 1 && root.item.kind === "text" ? `${root.item.lines} lines` : "", root.item.size > 1000 ? root.bytes(root.item.size) : ""].filter(x => x).join(", ")
             }

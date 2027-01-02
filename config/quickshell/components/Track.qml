@@ -33,7 +33,7 @@ Lens {
         if (!goal)
             return;
         const to = spot(goal);
-        if (gliding && Math.hypot(to.x + to.width / 2 - x - width / 2, to.y + to.height / 2 - y - height / 2) > Theme.near) {
+        if (gliding && Theme.pace > 0 && Math.hypot(to.x + to.width / 2 - x - width / 2, to.y + to.height / 2 - y - height / 2) > Theme.near) {
             last = Qt.rect(x, y, width, height);    // fades where it is
             shown = null;
             hopping = true;
@@ -57,7 +57,7 @@ Lens {
     pointer: Qt.point(-999, -999)    // rows are wide, so no spot of light in the middle
     opacity: goal && !hopping ? 1 : 0
     visible: opacity > 0
-    Behavior on opacity { NumberAnimation { duration: 170 } }
+    Behavior on opacity { NumberAnimation { duration: Theme.quick } }
     Behavior on x { enabled: root.gliding; Glide {} }
     Behavior on y { enabled: root.gliding; Glide {} }
     Behavior on width { enabled: root.gliding; Glide {} }

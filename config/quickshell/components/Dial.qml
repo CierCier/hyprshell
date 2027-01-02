@@ -11,8 +11,8 @@ Item {
     property real sweep: 0
     SequentialAnimation {
         running: true
-        PauseAnimation { duration: 90 }
-        NumberAnimation { target: dial; property: "sweep"; to: 1; duration: 900; easing.type: Easing.OutCubic }
+        PauseAnimation { duration: Theme.touch * Theme.step }
+        NumberAnimation { target: dial; property: "sweep"; to: 1; duration: Theme.long; easing.type: Easing.OutCubic }
     }
     width: 400
     height: 400
@@ -20,7 +20,7 @@ Item {
     readonly property real ring: 184      // the minute moon
     readonly property real orbit: 147     // the hour moon
     property real hours: Clock.hours
-    Behavior on hours { Glide { duration: 700 } }
+    Behavior on hours { Glide { duration: Theme.drift } }
     readonly property real behind: 0.03 * (1 - sweep)
     readonly property real minuteTurn: (hours % 1 - behind + 1) % 1
     readonly property real hourTurn: (hours / 12 % 1 - behind + 1) % 1
@@ -98,15 +98,15 @@ Item {
         width: 42
         height: 42
         phase: dial.hourTurn
-        rim: dial.pal.night ? dial.pal.faint : "#4b5673"
+        rim: dial.pal.night ? dial.pal.faint : Theme.sky.moonDark
     }
     Num {
         id: digits
         anchors.centerIn: parent
         anchors.verticalCenterOffset: -8
-        font.pixelSize: 84
+        font.pixelSize: Theme.clock
         font.weight: Font.Normal
-        text: Qt.formatTime(Clock.now, "HH:mm")
+        text: Clock.time
     }
     Column {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -116,7 +116,7 @@ Item {
         Txt {
             anchors.horizontalCenter: parent.horizontalCenter
             font.italic: true
-            font.pixelSize: 15
+            font.pixelSize: Theme.large
             color: dial.pal.sub
             text: Qt.formatDate(Clock.now, "dddd, d MMMM")
         }
@@ -124,7 +124,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 6
             Txt {
-                font.pixelSize: 12
+                font.pixelSize: Theme.small
                 color: dial.pal.faint
                 text: Clock.moonName
             }
@@ -137,7 +137,7 @@ Item {
             }
             Txt {
                 visible: text !== ""
-                font.pixelSize: 12
+                font.pixelSize: Theme.small
                 color: dial.pal.faint
                 text: Weather.temperature
             }

@@ -55,7 +55,7 @@ Item {
                 id: cover
                 width: 84
                 height: 84
-                radius: 14
+                radius: Theme.control
                 color: root.pal.hover
                 TapHandler { onTapped: Ui.open("music") }
                 HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -81,7 +81,7 @@ Item {
                 Txt {
                     width: parent.width
                     font.weight: Font.DemiBold
-                    font.pixelSize: 14
+                    font.pixelSize: Theme.strong
                     text: Media.player?.trackTitle ?? ""
                 }
                 Txt {
@@ -112,7 +112,7 @@ Item {
         Txt {
             x: 796
             y: 36
-            font.pixelSize: 15
+            font.pixelSize: Theme.large
             font.weight: Font.DemiBold
             text: "Notifications"
         }
@@ -157,8 +157,8 @@ Item {
                     onClosed: notif.dismiss()
                 }
             }
-            displaced: Transition { NumberAnimation { property: "y"; duration: 420; easing.type: Easing.InOutQuad } }
-            remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: 220 } }
+            displaced: Transition { NumberAnimation { property: "y"; duration: Theme.settle; easing.type: Easing.InOutQuad } }
+            remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.fade } }
         }
         Txt {
             anchors.centerIn: inbox

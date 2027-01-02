@@ -34,9 +34,9 @@ PanelWindow {
     property bool nudge: false
     SequentialAnimation {
         running: true
-        PauseAnimation { duration: 120 }
+        PauseAnimation { duration: 120 }     // long enough for the pointer to have been reported
         ScriptAction { script: root.nudge = !work.pointed && !root.typing }
-        PauseAnimation { duration: 60 }
+        PauseAnimation { duration: 60 }      // long enough for the menu to notice
         ScriptAction { script: root.nudge = false }
     }
 

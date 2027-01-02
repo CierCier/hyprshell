@@ -41,20 +41,21 @@ Item {
 
     SequentialAnimation {
         id: intro
-        PauseAnimation { duration: 150 }
+        readonly property int whole: Theme.long * 2     // the strokes, the signs and the name each take their part of it
+        PauseAnimation { duration: intro.whole * 0.08 }
         ParallelAnimation {
-            NumberAnimation { target: logoRoot; property: "draw"; to: 1; duration: 1700; easing.type: Easing.InOutSine }
+            NumberAnimation { target: logoRoot; property: "draw"; to: 1; duration: intro.whole * 0.94; easing.type: Easing.InOutSine }
             SequentialAnimation {
-                PauseAnimation { duration: 900 }
-                NumberAnimation { target: logoRoot; property: "plusIn"; to: 1; duration: 420; easing.type: Easing.OutCubic }
+                PauseAnimation { duration: intro.whole * 0.5 }
+                NumberAnimation { target: logoRoot; property: "plusIn"; to: 1; duration: Theme.settle; easing.type: Easing.OutCubic }
             }
             SequentialAnimation {
-                PauseAnimation { duration: 1050 }
-                NumberAnimation { target: logoRoot; property: "minusIn"; to: 1; duration: 420; easing.type: Easing.OutCubic }
+                PauseAnimation { duration: intro.whole * 0.58 }
+                NumberAnimation { target: logoRoot; property: "minusIn"; to: 1; duration: Theme.settle; easing.type: Easing.OutCubic }
             }
             SequentialAnimation {
-                PauseAnimation { duration: 500 }
-                NumberAnimation { target: logoRoot; property: "wordIn"; to: 1; duration: 1300; easing.type: Easing.OutCubic }
+                PauseAnimation { duration: intro.whole * 0.28 }
+                NumberAnimation { target: logoRoot; property: "wordIn"; to: 1; duration: intro.whole * 0.72; easing.type: Easing.OutCubic }
             }
         }
     }

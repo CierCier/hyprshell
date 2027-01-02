@@ -27,7 +27,7 @@ Item {
     property string tool: "move"
     property color ink: inks[0]
     property real weight: 3
-    readonly property list<color> inks: ["#6f86d6", "#c4606f", "#d9a35e", "#5f9c86", "#2b3450", "#f2f4f9"]
+    readonly property list<color> inks: Theme.pens
 
     // The backdrop.
     property bool framed: false
@@ -173,8 +173,8 @@ Item {
         anchors.fill: parent
         color: Theme.main.night || !root.staged ? Qt.rgba(0.09, 0.12, 0.2, 1) : Theme.main.wash
         opacity: root.staged ? 0.9 : root.chosen || root.dragging ? 0.5 : 0.22
-        Behavior on opacity { NumberAnimation { duration: 220 } }
-        Behavior on color { ColorAnimation { duration: 220 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.fade } }
+        Behavior on color { ColorAnimation { duration: Theme.fade } }
     }
 
     // What a click would take.
@@ -186,7 +186,7 @@ Item {
         width: root.under.width / root.ratio
         height: root.under.height / root.ratio
         // Windows are far apart, so it fades in on each rather than stretch between them.
-        NumberAnimation on opacity { id: dawn; from: 0; to: 1; duration: 260 }
+        NumberAnimation on opacity { id: dawn; from: 0; to: 1; duration: Theme.fade }
         Connections {
             target: root
             function onUnderChanged() { dawn.restart(); }
@@ -214,9 +214,9 @@ Item {
         scale: zoom
         x: root.staged ? (root.width - width * zoom) / 2 : root.crop.x / root.ratio
         y: root.staged ? (root.height - 70 - height * zoom) / 2 : root.crop.y / root.ratio
-        Behavior on x { enabled: glide.running; Glide { duration: 440 } }
-        Behavior on y { enabled: glide.running; Glide { duration: 440 } }
-        Behavior on scale { enabled: glide.running; Glide { duration: 440 } }
+        Behavior on x { enabled: glide.running; Glide { duration: Theme.settle } }
+        Behavior on y { enabled: glide.running; Glide { duration: Theme.settle } }
+        Behavior on scale { enabled: glide.running; Glide { duration: Theme.settle } }
 
         Item {
             anchors.fill: parent
@@ -227,8 +227,8 @@ Item {
                 visible: root.scene !== "clear"
                 gradient: Gradient {
                     orientation: Gradient.Vertical
-                    GradientStop { position: 0; color: ({ sky: "#5f6b8c", dusk: "#39425f", dawn: "#cdd6ec", paper: "#eceff6" })[root.scene] ?? "transparent" }
-                    GradientStop { position: 1; color: ({ sky: "#dbe1ee", dusk: "#9aa7cb", dawn: "#f0dde0", paper: "#dfe4ee" })[root.scene] ?? "transparent" }
+                    GradientStop { position: 0; color: Theme.scenes[root.scene][0] }
+                    GradientStop { position: 1; color: Theme.scenes[root.scene][1] }
                 }
             }
             Image {
@@ -332,7 +332,7 @@ Item {
             }
         }
     }
-    Timer { id: glide; interval: 480 }
+    Timer { id: glide; interval: Theme.settle + 50 }
     onFramedChanged: glide.restart()
 
     // A stroke looks the same width on screen however large the picture is.
@@ -358,7 +358,7 @@ Item {
                 y: modelData[1] * parent.height - 7
                 width: 14
                 height: 14
-                radius: 7
+                radius: width / 2
                 active: true
                 depth: 0.5
             }
@@ -515,7 +515,7 @@ Item {
         ClippingRectangle {
             width: 124
             height: 124
-            radius: 62
+            radius: width / 2
             color: Theme.main.wash
             Canvas {
                 id: eye
@@ -548,20 +548,20 @@ Item {
         Lens {
             width: 124
             height: 124
-            radius: 62
+            radius: width / 2
         }
         Glass {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 130
             width: tag.implicitWidth + 22
             height: 24
-            radius: 12
+            radius: Theme.row
             contours: false
             shadow: false
             Txt {
                 id: tag
                 anchors.centerIn: parent
-                font.pixelSize: 12
+                font.pixelSize: Theme.small
                 text: root.dragging ? `${Math.round(root.crop.width)} × ${Math.round(root.crop.height)}` : loupe.hex
             }
         }
@@ -573,17 +573,17 @@ Item {
         readonly property real below: sheet.y + sheet.height * sheet.zoom + 14
         visible: opacity > 0
         opacity: root.chosen && !root.dragging && !root.busy && (Shot.mode === "area" || Shot.loose) ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 160 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.quick } }
         width: tools.width + 20
         height: 46
-        radius: 23
+        radius: height / 2
         contours: false
         x: root.staged ? (root.width - width) / 2 : Math.max(12, Math.min(root.width - width - 12, sheet.x + sheet.width * sheet.zoom / 2 - width / 2))
         y: root.staged ? root.height - 74 : below + height < root.height - 10 ? below : sheet.y - height - 14 > 10 ? sheet.y - height - 14 : sheet.y + sheet.height * sheet.zoom - height - 14
 
         Track {
             id: lens
-            radius: 15
+            radius: height / 2
             active: target === null || target === resting
         }
         Row {
@@ -626,7 +626,7 @@ Item {
                         color: pot.modelData
                         border.width: 1
                         border.color: Theme.main.line
-                        Behavior on width { Glide { duration: 240 } }
+                        Behavior on width { Glide { duration: Theme.fade } }
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -678,7 +678,7 @@ Item {
     Panel {
         visible: opacity > 0
         opacity: root.framed && bar.opacity === 1 ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 200 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.quick } }
         anchors.right: parent.right
         anchors.rightMargin: 24
         anchors.verticalCenter: parent.verticalCenter
@@ -694,7 +694,7 @@ Item {
             Row {
                 spacing: 8
                 Repeater {
-                    model: [["sky", "#7d86a8", "#eef1f7"], ["dusk", "#39425f", "#9aa7cb"], ["dawn", "#cdd6ec", "#f0dde0"], ["paper", "#eceff6", "#dfe4ee"], ["clear", "transparent", "transparent"]]
+                    model: Object.entries(Theme.scenes).map(([name, colours]) => [name, ...colours])
                     Item {
                         id: view
                         required property var modelData
@@ -703,7 +703,7 @@ Item {
                         Rectangle {
                             anchors.fill: parent
                             anchors.margins: 3
-                            radius: 13
+                            radius: width / 2
                             gradient: Gradient {
                                 GradientStop { position: 0; color: view.modelData[1] }
                                 GradientStop { position: 1; color: view.modelData[2] }
@@ -711,7 +711,7 @@ Item {
                         }
                         Lens {
                             anchors.fill: parent
-                            radius: 16
+                            radius: Theme.tile
                             active: root.scene === view.modelData[0]
                             depth: 0.3
                         }
@@ -730,7 +730,7 @@ Item {
                     required property var modelData
                     width: knobs.width
                     spacing: 8
-                    Txt { font.pixelSize: 12; color: Theme.main.sub; text: knob.modelData[0] }
+                    Txt { font.pixelSize: Theme.small; color: Theme.main.sub; text: knob.modelData[0] }
                     Ruler {
                         width: parent.width
                         value: root[knob.modelData[1]] / knob.modelData[2]

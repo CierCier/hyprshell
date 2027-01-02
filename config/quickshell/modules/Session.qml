@@ -11,9 +11,9 @@ Item {
     readonly property Tone pal: Tone { night: false }
     readonly property var ways: [
         { name: "Log out", icon: "log-out", wait: 0, run: () => Ui.dispatch("hl.dsp.exit()", "exit") },
-        { name: "Shut down", icon: "power", wait: 5, run: () => Ui.run(["systemctl", "poweroff"]) },
-        { name: "Reboot", icon: "rotate-cw", wait: 5, run: () => Ui.run(["systemctl", "reboot"]) },
-        { name: "Suspend", icon: "moon-star", wait: 5, run: () => Lock.suspend() },
+        { name: "Shut down", icon: "power", wait: Prefs.countdown, run: () => Ui.run(["systemctl", "poweroff"]) },
+        { name: "Reboot", icon: "rotate-cw", wait: Prefs.countdown, run: () => Ui.run(["systemctl", "reboot"]) },
+        { name: "Suspend", icon: "moon-star", wait: Prefs.countdown, run: () => Lock.suspend() },
         { name: "Lock", icon: "lock-keyhole", wait: 0, run: () => Lock.lock() }
     ]
     property int current: 1
@@ -97,7 +97,7 @@ Item {
         id: arc
         anchors.fill: parent
         property real drawn: 0
-        NumberAnimation on drawn { to: 1; duration: 900 }
+        NumberAnimation on drawn { to: 1; duration: Theme.long }
         function spot(i: real): point {
             const t = (i - 2) / 2;
             return Qt.point(width / 2 + t * Math.min(430, width * 0.3), height * 0.59 + t * t * 46);
@@ -107,7 +107,7 @@ Item {
             preferredRendererType: Shape.CurveRenderer
             opacity: arc.drawn
             ShapePath {
-                strokeColor: Qt.rgba(0.08, 0.12, 0.31, 0.4)
+                strokeColor: Theme.sky.chart
                 strokeWidth: 1
                 fillColor: "transparent"
                 // Stops at each way out, so nothing runs behind the clear glass.
@@ -147,23 +147,23 @@ Item {
                     // Too far apart to travel between, so the glass fades out of one and into the next.
                     Lens {
                         anchors.fill: parent
-                        radius: 42
+                        radius: width / 2
                         pal: root.pal
                         active: true
                         hovered: true
                         depth: root.armed >= 0 ? 0.24 : 0.16
                         opacity: way.here ? 1 : 0
                         visible: opacity > 0
-                        Behavior on opacity { NumberAnimation { duration: 260 } }
+                        Behavior on opacity { NumberAnimation { duration: Theme.fade } }
                     }
                     Lens {
                         anchors.fill: parent
                         anchors.margins: 7
-                        radius: 35
+                        radius: width / 2
                         pal: root.pal
                         pressed: over.pressed
                         opacity: way.here ? 0 : 1
-                        Behavior on opacity { NumberAnimation { duration: 260 } }
+                        Behavior on opacity { NumberAnimation { duration: Theme.fade } }
                     }
                     Icon {
                         anchors.centerIn: parent
@@ -175,7 +175,7 @@ Item {
                     Num {
                         anchors.centerIn: parent
                         visible: way.burning
-                        font.pixelSize: 38
+                        font.pixelSize: Theme.display
                         font.weight: Font.Normal
                         color: root.pal.blue
                         text: Math.ceil(root.remaining)
@@ -206,7 +206,7 @@ Item {
                 Txt {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 98
-                    font.pixelSize: 15
+                    font.pixelSize: Theme.large
                     font.weight: way.here ? Font.DemiBold : Font.Normal
                     color: root.pal.ink
                     text: way.modelData.name
@@ -214,7 +214,7 @@ Item {
                 Num {
                     x: 103
                     y: -2
-                    font.pixelSize: 15
+                    font.pixelSize: Theme.large
                     visible: !way.burning
                     color: way.here ? root.pal.blue : root.pal.sub
                     text: way.index + 1
@@ -236,10 +236,10 @@ Item {
         y: parent.height - 30 - height
         opacity: 0
         SequentialAnimation on opacity {
-            PauseAnimation { duration: 900 }
-            NumberAnimation { to: 1; duration: 900 }
+            PauseAnimation { duration: Theme.long }
+            NumberAnimation { to: 1; duration: Theme.long }
         }
-        font.pixelSize: 17
+        font.pixelSize: Theme.lead
         font.italic: true
         color: root.pal.sub
         text: "Well then, goodnight, Terra. Good night, universe."

@@ -27,7 +27,7 @@ HOME = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "
 CLIPSE = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "clipse/clipboard_history.json"
 MAX_TEXT = 2_000_000
 MAX_IMAGE = 60_000_000
-KEEP = 20_000       # unpinned entries
+KEEP = int(os.environ.get("RHINE_CLIP_KEEP") or 20_000)     # unpinned entries, counted when this starts
 IMAGES = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif", "image/bmp": "bmp"}
 COLOR = re.compile(r"#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:rgb|hsl)a?\([\d\s.,%/]+\)", re.I)
 LINK = re.compile(r"(?:https?|ftp)://\S+|mailto:\S+", re.I)
@@ -195,6 +195,7 @@ class Server:
         self.db = connect()
         self.lock = threading.Lock()
         self.out = threading.Lock()
+        self.read = False       # whether to look for words in new images; Clip.qml says
 
     def say(self, **message):
         with self.out:
@@ -221,7 +222,8 @@ class Server:
                 for line in self.watcher.stdout:
                     if line.startswith("new "):
                         self.say(event="new")
-                        self.read_image(int(line.split()[1]))
+                        if self.read:
+                            self.read_image(int(line.split()[1]))
             time.sleep(5)
 
     def list(self, q="", kind="", limit=80, **_):
@@ -267,6 +269,10 @@ class Server:
         remove(self.db, "id = ?", (id,))
         return {}
 
+    def set(self, read=True, **_):
+        self.read = read
+        return {}
+
     def clear(self, **_):
         remove(self.db, "pinned = 0")
         return {}
@@ -286,7 +292,7 @@ class Server:
             try:
                 ask = json.loads(line)
                 op = ask.pop("op")
-                if op in ("list", "full", "copy", "pin", "delete", "clear", "edit"):
+                if op in ("set", "list", "full", "copy", "pin", "delete", "clear", "edit"):
                     with self.lock:
                         answer = getattr(self, op)(**ask)
                 else:

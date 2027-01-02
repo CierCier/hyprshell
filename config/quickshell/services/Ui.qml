@@ -6,9 +6,10 @@ import Quickshell.Hyprland
 // Which panel is open, and on which screen.
 Singleton {
     id: root
-    property string panel: ""   // observatory | controls | launcher | walls | session | tray | clipboard | overview | capture | music
+    property string panel: ""   // observatory | controls | launcher | walls | session | tray | clipboard | overview | capture | music | settings
     property string page: ""    // sub-page of the controls panel: wifi | bluetooth | audio
     property var trayItem: null
+    readonly property string home: Quickshell.env("HOME")
     property real trayX: 0
 
     readonly property ShellScreen screen: {
